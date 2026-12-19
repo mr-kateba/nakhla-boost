@@ -11,7 +11,7 @@ function Start-WinUtilUpdateCheck {
 
     $null = Invoke-WPFRunspace -ScriptBlock {
         try {
-            $latest = Invoke-RestMethod -Uri "https://api.github.com/repos/mr-kateba/Blazma-Boost/releases/latest" -TimeoutSec 10 -ErrorAction Stop
+            $latest = Invoke-RestMethod -Uri "https://api.github.com/repos/mr-kateba/nakhla-boost/releases/latest" -TimeoutSec 10 -ErrorAction Stop
             $latestVersion = [version]$latest.tag_name
             $currentVersion = [version]$sync.version
         } catch {

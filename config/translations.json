@@ -16,7 +16,7 @@
     "DriverCurrent": "عمر تعريفك {0} يوم. للتأكد اضغط زر التحديث يفتح لك برنامج الشركة (AMD Adrenalin) ويفحص التحديث.",
     "DriverUnknown": "ما قدرنا نعرف إذا فيه تعريف أحدث. استخدم الزر وتأكد من موقع الشركة.",
     "DriverCheckFailed": "تعذر التحقق من وجود تعريف أحدث. تأكد من اتصالك بالإنترنت.",
-    "GuideUrl": "https://github.com/mr-kateba/Blazma-Boost/blob/main/docs-ar/tweaks.md",
+    "GuideUrl": "https://github.com/mr-kateba/nakhla-boost/blob/main/docs-ar/tweaks.md",
     "PingRunning": "جاري القياس...",
     "PingUnreachable": "لا يوجد رد",
     "PingFailed": "ما قدر يقيس البنق. تأكد من الاتصال وجرّب مرة ثانية.",
