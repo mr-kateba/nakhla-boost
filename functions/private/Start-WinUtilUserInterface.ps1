@@ -442,9 +442,9 @@ function Start-WinUtilUserInterface {
         Invoke-WPFPopup -Action "Hide" -Popups @("Settings")
 
         $authorInfo = @"
-Nakhla Boost : <a href="https://github.com/mr-kateba/Blazma-Boost">mr-kateba/Blazma-Boost</a>
+Nakhla Boost : <a href="https://github.com/mr-kateba/nakhla-boost">mr-kateba/nakhla-boost</a>
 Author       : <a href="https://github.com/mr-kateba">kateba (@mr-kateba)</a>
-Version      : <a href="https://github.com/mr-kateba/Blazma-Boost/releases/tag/$($sync.version)">$($sync.version)</a>
+Version      : <a href="https://github.com/mr-kateba/nakhla-boost/releases/tag/$($sync.version)">$($sync.version)</a>
 Based on     : <a href="https://github.com/ChrisTitusTech/winutil">WinUtil</a> by <a href="https://github.com/ChrisTitusTech">@ChrisTitusTech</a> and contributors
 "@
         Show-CustomDialog -Title "About" -Message $authorInfo
@@ -457,7 +457,7 @@ Based on     : <a href="https://github.com/ChrisTitusTech/winutil">WinUtil</a> b
     })
     $sync["DocumentationMenuItem"].Add_Click({
         Invoke-WPFPopup -Action "Hide" -Popups @("Settings")
-        Start-Process "https://github.com/mr-kateba/Blazma-Boost"
+        Start-Process "https://github.com/mr-kateba/nakhla-boost"
     })
 
     # Font Scaling Event Handlers

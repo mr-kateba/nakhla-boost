@@ -20,7 +20,7 @@ function Start-WinUtilSelfUpdate {
         return
     }
 
-    $releaseUrl = "https://github.com/mr-kateba/Blazma-Boost/releases/latest/download/winutil.ps1"
+    $releaseUrl = "https://github.com/mr-kateba/nakhla-boost/releases/latest/download/winutil.ps1"
     Write-WinUtilLog -Component "Update" -Message "Updating: starting $releaseUrl in a new window"
     Start-Process -FilePath "powershell.exe" -ArgumentList @(
         "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",

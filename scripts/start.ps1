@@ -2,7 +2,7 @@
 .NOTES
     Project        : Nakhla Boost
     Author         : kateba (https://github.com/mr-kateba)
-    GitHub         : https://github.com/mr-kateba/Blazma-Boost
+    GitHub         : https://github.com/mr-kateba/nakhla-boost
     Based on       : WinUtil by Chris Titus @christitustech (https://github.com/ChrisTitusTech/winutil)
     Runspace Author: @DeveloperDurp
     Version        : #{replaceme}
@@ -171,7 +171,7 @@ if (`$launch.Headless) { `$env:WINUTIL_HEADLESS_CHILD = '1' }
 if (`$launch.ScriptPath) {
     & `$launch.ScriptPath @invokeParameters
 } else {
-    `$remoteScript = [ScriptBlock]::Create((Invoke-RestMethod 'https://github.com/mr-kateba/Blazma-Boost/releases/latest/download/winutil.ps1'))
+    `$remoteScript = [ScriptBlock]::Create((Invoke-RestMethod 'https://github.com/mr-kateba/nakhla-boost/releases/latest/download/winutil.ps1'))
     & `$remoteScript @invokeParameters
 }
 "@

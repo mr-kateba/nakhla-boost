@@ -1932,7 +1932,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://github.com/mr-kateba/Blazma-Boost#gaming"
+    "link": "https://github.com/mr-kateba/nakhla-boost#gaming"
   },
   "WPFTweaksGamingHAGS": {
     "Content": "Hardware-Accelerated GPU Scheduling - Enable",
@@ -1949,7 +1949,7 @@
         "OriginalValue": "1"
       }
     ],
-    "link": "https://github.com/mr-kateba/Blazma-Boost#gaming"
+    "link": "https://github.com/mr-kateba/nakhla-boost#gaming"
   },
   "WPFTweaksGamingWindowedOptimizations": {
     "Content": "Optimizations for Windowed Games - Enable",
@@ -1980,7 +1980,7 @@
       }
       "
     ],
-    "link": "https://github.com/mr-kateba/Blazma-Boost#gaming"
+    "link": "https://github.com/mr-kateba/nakhla-boost#gaming"
   },
   "WPFTweaksGamingMemoryIntegrity": {
     "Content": "Memory Integrity (Core Isolation) - Disable",
@@ -1997,7 +1997,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://github.com/mr-kateba/Blazma-Boost#gaming"
+    "link": "https://github.com/mr-kateba/nakhla-boost#gaming"
   },
   "WPFTweaksGamingPowerThrottling": {
     "Content": "Power Throttling - Disable",
@@ -2014,7 +2014,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://github.com/mr-kateba/Blazma-Boost#gaming"
+    "link": "https://github.com/mr-kateba/nakhla-boost#gaming"
   },
   "WPFTweaksGamingShaderCache": {
     "Content": "Shader Cache - Clear",
@@ -2039,6 +2039,6 @@
       }
       "
     ],
-    "link": "https://github.com/mr-kateba/Blazma-Boost#gaming"
+    "link": "https://github.com/mr-kateba/nakhla-boost#gaming"
   }
 }
