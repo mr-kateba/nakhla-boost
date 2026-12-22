@@ -67,14 +67,16 @@ Describe "Registry backup" {
     }
 
     It "keeps the first value when a tweak is applied twice" {
-        Mock Test-Path { $true } -ParameterFilter { $Path -eq "HKCU:\Software\Example" }
-        Mock Get-ItemProperty { [pscustomobject]@{ Setting = 1 } }
-        Save-WinUtilRegistryBackup -Tweak "WPFTweaksExample" -Path "HKCU:\Software\Example" -Name "Setting"
+        # Pester's throwaway registry drive, so the real Test-Path and Get-ItemProperty are exercised
+        $path = "TestRegistry:\Example"
+        New-Item -Path $path -Force | Out-Null
+        Set-ItemProperty -Path $path -Name "Setting" -Value 1
+        Save-WinUtilRegistryBackup -Tweak "WPFTweaksExample" -Path $path -Name "Setting"
 
-        Mock Get-ItemProperty { [pscustomobject]@{ Setting = 0 } }
-        Save-WinUtilRegistryBackup -Tweak "WPFTweaksExample" -Path "HKCU:\Software\Example" -Name "Setting"
+        Set-ItemProperty -Path $path -Name "Setting" -Value 0
+        Save-WinUtilRegistryBackup -Tweak "WPFTweaksExample" -Path $path -Name "Setting"
 
-        Get-WinUtilRegistryBackup -Tweak "WPFTweaksExample" -Path "HKCU:\Software\Example" -Name "Setting" | Should -Be "1"
+        Get-WinUtilRegistryBackup -Tweak "WPFTweaksExample" -Path $path -Name "Setting" | Should -Be "1"
     }
 
     It "returns nothing when no backup was ever written" {
