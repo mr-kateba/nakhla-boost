@@ -79,7 +79,7 @@ Invoke-Pester pester   # الاختبارات (Pester 5)
 | `config/tweaks.json` | التحسينات (الألعاب فئتها `Gaming`) |
 
 - **نشر إصدار:** من **Actions** شغّل **Release Nakhla Boost**. يبني `winutil.ps1` و`NakhlaBoost.zip` وينشرهم برقم تاريخ اليوم (`yy.MM.dd`).
-- **تحديثات WinUtil:** إجراء **Sync with WinUtil** يفتح كل يوم اثنين Pull Request بآخر تحديثات المشروع الأصلي، ويشيل ملفات WinUtil اللي ما تخص هذا المشروع (قائمة `DROP` في `.github/workflows/upstream-sync.yaml`).
+- **تحديثات WinUtil:** الدمج يدوي حالياً، وإجراء **Sync with WinUtil** موقوف. آخر نقطة مدموجة مكتوبة في `.github/upstream-base.txt`. عند الدمج تنشال ملفات WinUtil اللي ما تخص هذا المشروع (قائمة `DROP` في `.github/workflows/upstream-sync.yaml`).
 - **دليل التحسينات:** بعد أي تعديل شغّل `.\tools\Build-ArabicGuide.ps1` عشان يتحدث `docs-ar/tweaks.md`.
 
 ## الترخيص والشكر

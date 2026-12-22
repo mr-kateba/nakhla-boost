@@ -49,6 +49,12 @@ function Step-WinUtilJob {
         return
     }
 
+    # The log and console keep the English text; the window shows the translation. Guarded because
+    # tests load this file on its own.
+    if ($Status -and (Get-Command Get-WinUtilMessageText -ErrorAction Ignore)) {
+        $Status = Get-WinUtilMessageText -Text $Status
+    }
+
     Invoke-WPFUIThread -Async -Parameters @{
         Status = $Status
         Percent = [Math]::Min([Math]::Max($Percent, -1), 100)
@@ -77,6 +83,19 @@ function Step-WinUtilJob {
         if ($HasStatus) {
             $sync.WPFTweaksProgressLabel.Text = $Status
             $sync.WPFTweaksProgressLabel.ToolTip = $Status
+
+            # Tab working views mirror the same status beneath their spinner while
+            # showing. Guarded: headless fixtures and other tabs have no panel.
+            foreach ($pair in @(
+                @("WPFInstallWorkingPanel", "WPFInstallWorkingLabel"),
+                @("WPFTweaksWorkingPanel", "WPFTweaksWorkingLabel")
+            )) {
+                $workingPanel = $sync[$pair[0]]
+                $workingLabel = $sync[$pair[1]]
+                if ($null -ne $workingPanel -and $null -ne $workingLabel -and "$($workingPanel.Visibility)" -eq "Visible") {
+                    $workingLabel.Text = $Status
+                }
+            }
         }
         if ($hasPercent) {
             $sync.WPFTweaksProgressValue.Value = $Percent

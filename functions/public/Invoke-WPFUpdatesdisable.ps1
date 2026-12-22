@@ -18,12 +18,18 @@ function Invoke-WPFUpdatesdisable {
 
     Write-Host "Configuring registry settings..." -ForegroundColor Yellow
     Write-WinUtilLog -Component "Updates" -Message "Configuring Windows Update registry policy values for disable mode."
-    New-Item -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" -Force
+    # New-Item -Force on an existing registry key deletes the key and its subkeys first, so only
+    # create missing keys and keep any other policies already stored under them.
+    if (-not (Test-Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU")) {
+        New-Item -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" -Force | Out-Null
+    }
 
     Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" -Name "NoAutoUpdate" -Type DWord -Value 1
     Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" -Name "AUOptions" -Type DWord -Value 1
 
-    New-Item -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config" -Force
+    if (-not (Test-Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config")) {
+        New-Item -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config" -Force | Out-Null
+    }
     Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config" -Name "DODownloadMode" -Type DWord -Value 0
 
     foreach ($serviceName in @("BITS", "wuauserv", "UsoSvc")) {
@@ -33,9 +39,20 @@ function Invoke-WPFUpdatesdisable {
         Set-Service -Name $serviceName -StartupType Disabled
     }
 
-    Remove-Item -Path "C:\Windows\SoftwareDistribution\*" -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host "Cleared SoftwareDistribution folder."
-    Write-WinUtilLog -Component "Updates" -Message "Cleared SoftwareDistribution folder."
+    Remove-Item -Path "$env:windir\SoftwareDistribution\*" -Recurse -Force -ErrorAction SilentlyContinue
+    # A missing folder means there is nothing to clear; any other listing error means the cleanup can't be verified.
+    $remaining = Get-ChildItem -Path "$env:windir\SoftwareDistribution" -Force -ErrorAction SilentlyContinue -ErrorVariable listErrors
+    $listFailed = @($listErrors | Where-Object { $_.Exception -isnot [System.Management.Automation.ItemNotFoundException] })
+    if ($listFailed.Count -gt 0) {
+        Write-Host "Could not verify SoftwareDistribution cleanup." -ForegroundColor Yellow
+        Write-WinUtilLog -Component "Updates" -Message "Could not verify SoftwareDistribution cleanup: $($listFailed[0].Exception.Message)" -Level "WARN"
+    } elseif ($remaining) {
+        Write-Host "Could not fully clear SoftwareDistribution folder." -ForegroundColor Yellow
+        Write-WinUtilLog -Component "Updates" -Message "SoftwareDistribution cleanup left items in place." -Level "WARN"
+    } else {
+        Write-Host "Cleared SoftwareDistribution folder."
+        Write-WinUtilLog -Component "Updates" -Message "Cleared SoftwareDistribution folder."
+    }
 
     Write-Host "Disabling update related scheduled tasks..." -ForegroundColor Yellow
     Write-WinUtilLog -Component "Updates" -Message "Disabling update related scheduled tasks."

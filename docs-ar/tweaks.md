@@ -320,7 +320,7 @@
 
 ### اقتراحات متجر مايكروسوفت في البحث - تعطيل
 
-لن تظهر تطبيقات المتجر المقترحة عند البحث في قائمة ابدأ.
+يمنع ظهور تطبيقات المتجر المقترحة عند البحث في قائمة ابدأ، عن طريق منع ملفات البحث في مجلد المتجر. قد يأثر على وظائف أخرى في المتجر. التراجع يرجع الصلاحيات المحفوظة.
 
 **وش يغيّر:**
 
@@ -406,7 +406,7 @@
 
 ### الخدمات - جعلها يدوية
 
-يجعل بعض الخدمات تعمل يدوياً ويضبط قيمة SvcHostSplitThresholdInKB حسب الذاكرة، مما يقلل عدد عمليات svchost.exe بشكل ملحوظ.
+يجعل بعض الخدمات تعمل يدوياً بدل تشغيلها مع ويندوز.
 
 **وش يغيّر:**
 
@@ -415,7 +415,6 @@
 - خدمة: `MapsBroker` تصير `Manual` (الأصل `Automatic`)
 - خدمة: `StorSvc` تصير `Manual` (الأصل `Automatic`)
 - خدمة: `SharedAccess` تصير `Disabled` (الأصل `Automatic`)
-- يشغّل سكربت PowerShell وما له سكربت تراجع
 
 <a id="wpftweakstelemetry"></a>
 
@@ -437,6 +436,9 @@
 - ريجستري: `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs`: `0` (التراجع يرجع قيمتك السابقة، أو حذف القيمة إذا ما كانت محفوظة)
 - ريجستري: `HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities`: `0` (التراجع يرجع قيمتك السابقة، أو حذف القيمة إذا ما كانت محفوظة)
 - ريجستري: `HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod`: `0` (التراجع يرجع قيمتك السابقة، أو حذف القيمة إذا ما كانت محفوظة)
+- ريجستري: `HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds`: حذف القيمة (التراجع يرجع قيمتك السابقة، أو حذف القيمة إذا ما كانت محفوظة)
+- خدمة: `diagtrack` تصير `Disabled` (الأصل `Automatic`)
+- خدمة: `WerSvc` تصير `Disabled` (الأصل `Manual`)
 - يشغّل سكربت PowerShell وله سكربت تراجع
 
 <a id="wpftweakswidget"></a>
@@ -566,6 +568,8 @@
 
 ### تشغيل O&O ShutUp10++
 
+يحمّل O&O ShutUp10++ (حوالي 82 ميجا) من موقع oo-software.com مع كل ضغطة ويشغله. ما يثبت شيء على جهازك.
+
 <a id="wpftweaksblockadobenet"></a>
 
 ### حظر خوادم Adobe - تفعيل
@@ -629,6 +633,17 @@
 - ريجستري: `HKCU:\Software\Policies\Microsoft\Windows\Explorer\DisableNotificationCenter`: `1` (التراجع يرجع قيمتك السابقة، أو حذف القيمة إذا ما كانت محفوظة)
 - ريجستري: `HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications\ToastEnabled`: `0` (التراجع يرجع قيمتك السابقة، أو `1` إذا ما كانت محفوظة)
 
+<a id="wpftweaksdisablesearchindexing"></a>
+
+### فهرسة بحث ويندوز - تعطيل
+
+يوقف خدمة بحث ويندوز (WSearch) فيقل استخدام القرص في الخلفية، ويفيد أكثر مع الهاردسك العادي HDD. تنبيه: البحث عن الملفات في المستكشف وقائمة ابدأ يصير أبطأ بكثير. التراجع يرجع الخدمة ويشغلها.
+
+**وش يغيّر:**
+
+- خدمة: `WSearch` تصير `Disabled` (الأصل `Automatic`)
+- يشغّل سكربت PowerShell وله سكربت تراجع
+
 <a id="wpftweaksdisablewarningforunsignedrdp"></a>
 
 ### تحذيرات ملفات RDP غير الموقعة - تعطيل
@@ -658,8 +673,6 @@
 - ريجستري: `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects\VisualFXSetting`: `3` (التراجع يرجع قيمتك السابقة، أو `1` إذا ما كانت محفوظة)
 - ريجستري: `HKCU:\Software\Microsoft\Windows\DWM\EnableAeroPeek`: `0` (التراجع يرجع قيمتك السابقة، أو `1` إذا ما كانت محفوظة)
 - ريجستري: `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarMn`: `0` (التراجع يرجع قيمتك السابقة، أو `1` إذا ما كانت محفوظة)
-- ريجستري: `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShowTaskViewButton`: `0` (التراجع يرجع قيمتك السابقة، أو `1` إذا ما كانت محفوظة)
-- ريجستري: `HKCU:\Software\Microsoft\Windows\CurrentVersion\Search\SearchboxTaskbarMode`: `0` (التراجع يرجع قيمتك السابقة، أو `1` إذا ما كانت محفوظة)
 - يشغّل سكربت PowerShell وله سكربت تراجع
 
 <a id="wpftweaksedgedebloat"></a>
@@ -766,7 +779,7 @@
 
 ### قائمة الزر الأيمن القديمة - تفعيل
 
-يرجع قائمة الزر الأيمن الكلاسيكية في مستكشف الملفات بدل قائمة ويندوز 11 المختصرة.
+يحاول إرجاع قائمة الزر الأيمن الكلاسيكية في مستكشف ويندوز 11. قد لا يشتغل على بعض الإصدارات الجديدة من ويندوز.
 
 **وش يغيّر:**
 
@@ -781,6 +794,16 @@
 **وش يغيّر:**
 
 - ريجستري: `HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy\01`: `0` (التراجع يرجع قيمتك السابقة، أو `1` إذا ما كانت محفوظة)
+
+<a id="wpftweakssvchostsplitting"></a>
+
+### تقسيم عمليات svchost.exe - تعطيل
+
+يجمع خدمات ويندوز في عمليات أقل فيقل عدد svchost.exe ويوفر شوي من الرام. ينصح به للأجهزة الضعيفة برام 12 جيجا أو أقل. قد يسبب مشاكل لخدمات Xbox. يحتاج إعادة تشغيل.
+
+**وش يغيّر:**
+
+- يشغّل سكربت PowerShell وله سكربت تراجع
 
 <a id="wpftweaksteredo"></a>
 

@@ -48,6 +48,10 @@ jobs:
         tools/devdocs-generator.md
         tools/devdocs-generator.ps1
         tools/title-screen
+        .github/tests
+        .github/workflows/docs-check.yaml
+        .github/workflows/generate-title-screen.yaml
+        pester/devdocs-generator.Tests.ps1
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7

@@ -94,7 +94,7 @@
     },
     "WPFTweaksDisableStoreSearch": {
       "Content": "اقتراحات متجر مايكروسوفت في البحث - تعطيل",
-      "Description": "لن تظهر تطبيقات المتجر المقترحة عند البحث في قائمة ابدأ."
+      "Description": "يمنع ظهور تطبيقات المتجر المقترحة عند البحث في قائمة ابدأ، عن طريق منع ملفات البحث في مجلد المتجر. قد يأثر على وظائف أخرى في المتجر. التراجع يرجع الصلاحيات المحفوظة."
     },
     "WPFTweaksLocation": {
       "Content": "تتبع الموقع - تعطيل",
@@ -102,7 +102,7 @@
     },
     "WPFTweaksServices": {
       "Content": "الخدمات - جعلها يدوية",
-      "Description": "يجعل بعض الخدمات تعمل يدوياً ويضبط قيمة SvcHostSplitThresholdInKB حسب الذاكرة، مما يقلل عدد عمليات svchost.exe بشكل ملحوظ."
+      "Description": "يجعل بعض الخدمات تعمل يدوياً بدل تشغيلها مع ويندوز."
     },
     "WPFTweaksBraveDebloat": {
       "Content": "متصفح Brave - تنظيف",
@@ -198,7 +198,7 @@
     },
     "WPFTweaksRightClickMenu": {
       "Content": "قائمة الزر الأيمن القديمة - تفعيل",
-      "Description": "يرجع قائمة الزر الأيمن الكلاسيكية في مستكشف الملفات بدل قائمة ويندوز 11 المختصرة."
+      "Description": "يحاول إرجاع قائمة الزر الأيمن الكلاسيكية في مستكشف ويندوز 11. قد لا يشتغل على بعض الإصدارات الجديدة من ويندوز."
     },
     "WPFTweaksDiskCleanup": {
       "Content": "تنظيف القرص - تشغيل",
@@ -329,7 +329,8 @@
       "Description": "يدعم مسارات الملفات الأطول من 260 حرفاً."
     },
     "WPFOOSUbutton": {
-      "Content": "تشغيل O&O ShutUp10++"
+      "Content": "تشغيل O&O ShutUp10++",
+      "Description": "يحمّل O&O ShutUp10++ (حوالي 82 ميجا) من موقع oo-software.com مع كل ضغطة ويشغله. ما يثبت شيء على جهازك."
     },
     "WPFchangedns": {
       "Content": "تغيير DNS إلى (Fastest يختار الأسرع لك):"
@@ -363,6 +364,14 @@
     "WPFTweaksGamingShaderCache": {
       "Content": "كاش الشيدرز - مسح",
       "Description": "يحذف كاش الشيدرز الخاص بـ DirectX وNVIDIA وAMD. الألعاب تعيد بناءه عند التشغيل التالي، وهذا قد يحل التقطيع بعد تحديث التعريف ويوفر مساحة."
+    },
+    "WPFTweaksSvcHostSplitting": {
+      "Content": "تقسيم عمليات svchost.exe - تعطيل",
+      "Description": "يجمع خدمات ويندوز في عمليات أقل فيقل عدد svchost.exe ويوفر شوي من الرام. ينصح به للأجهزة الضعيفة برام 12 جيجا أو أقل. قد يسبب مشاكل لخدمات Xbox. يحتاج إعادة تشغيل."
+    },
+    "WPFTweaksDisableSearchIndexing": {
+      "Content": "فهرسة بحث ويندوز - تعطيل",
+      "Description": "يوقف خدمة بحث ويندوز (WSearch) فيقل استخدام القرص في الخلفية، ويفيد أكثر مع الهاردسك العادي HDD. تنبيه: البحث عن الملفات في المستكشف وقائمة ابدأ يصير أبطأ بكثير. التراجع يرجع الخدمة ويشغلها."
     }
   },
   "feature": {
@@ -1197,6 +1206,24 @@
     },
     "vc2008_64": {
       "description": "مكتبات Visual C++ 2008 نسخة 64-bit، تحتاجها بعض الألعاب والبرامج القديمة."
+    },
+    "duckduckgo": {
+      "description": "متصفح DuckDuckGo يركز على الخصوصية: بحث خاص ومنع للتتبع والإعلانات."
+    },
+    "imhex": {
+      "description": "محرر Hex مجاني ومفتوح المصدر للمبرمجين والهندسة العكسية، فيه أدوات لتحليل الملفات الثنائية."
+    },
+    "krita": {
+      "description": "برنامج رسم احترافي مفتوح المصدر للرسامين وفناني المفاهيم."
+    },
+    "opencode": {
+      "description": "مساعد برمجة بالذكاء الاصطناعي يعمل في الطرفية، مفتوح المصدر ويدعم النماذج المحلية والسحابية."
+    },
+    "pstools": {
+      "description": "أدوات Sysinternals من مايكروسوفت لإدارة ويندوز ومراقبة العمليات من سطر الأوامر، للمتقدمين."
+    },
+    "windirstat": {
+      "description": "يعرض لك وش ماخذ مساحة القرص ويساعدك تنظفه."
     }
   },
   "messages": {
@@ -1252,7 +1279,6 @@
     "Supported settings were imported. The following retired settings were skipped:\n\n{0}": "تم استيراد الإعدادات المدعومة. وتم تخطي الإعدادات القديمة التالية:\n\n{0}",
     "This will uninstall the following applications: \n {0}": "سيتم إلغاء تثبيت البرامج التالية:\n{0}",
     "{0} is still running": "{0} ما زال يعمل",
-    "{0} has not finished yet.\r\n\r\nClose the window and let it finish in the console?\r\n\r\nWinUtil will exit on its own once it is done. If you do not, it will be\r\nstopped and everything closes now. Cancel keeps WinUtil open.": "{0} لم ينتهِ بعد.\r\n\r\nهل تريد إغلاق النافذة وتركه يكمل في نافذة PowerShell؟\r\n\r\nالبرنامج سيغلق تلقائياً عند الانتهاء. إذا اخترت لا، سيتوقف كل شيء ويُغلق الآن. زر الإلغاء يبقي البرنامج مفتوحاً.",
     "The previously verified ISO is still mounted and could not be dismounted:\n\n{0}\n\nDismount it yourself, then select an ISO again.": "ملف ISO المفحوص سابقاً ما زال مركّباً ولم يمكن فصله:\n\n{0}\n\nافصله بنفسك ثم اختر ملف ISO من جديد.",
     "An error occurred during install.wim modification:\n\n{0}": "حدث خطأ أثناء تعديل install.wim:\n\n{0}",
     "A previous WinUtil ISO working directory was found:\n\n{0}\n\n(Last modified: {1})\n\nThe output step has been restored so you can save the already-modified image.\n\nClick 'Start Over' there if you want to start over.": "تم العثور على مجلد عمل سابق لملف ISO:\n\n{0}\n\n(آخر تعديل: {1})\n\nتم فتح خطوة الإخراج لتحفظ النسخة المعدلة مسبقاً.\n\nاضغط \"البدء من جديد\" هناك إذا أردت البدء من الأول.",
@@ -1266,7 +1292,75 @@
     "Restart Nakhla Boost to switch the language.": "أعد تشغيل Nakhla Boost عشان تتغير اللغة.",
     "Wait for the current task to finish, then update.": "انتظر لين تخلص العملية الحالية، وبعدين حدّث.",
     "Nakhla Boost will close and open the new version. Continue?": "البرنامج بيسكر ويفتح النسخة الجديدة. تكمل؟",
-    "Restart your PC to finish these changes:\n{0}": "أعد تشغيل الجهاز عشان تكتمل هذي التغييرات:\n{0}"
+    "Restart your PC to finish these changes:\n{0}": "أعد تشغيل الجهاز عشان تكتمل هذي التغييرات:\n{0}",
+    "{0} has not finished yet.\r\n\n{1} queued operation(s) will be discarded.\n\r\nClose the window and let it finish in the console?\r\n\r\nWinUtil will exit on its own when the job is done. It waits up to 120\r\nminutes, then requests that the job stop and exits. If you choose not to\r\nwait, WinUtil requests a stop and closes now. An installer already running\r\nmay continue until it returns. Cancel keeps WinUtil open.": "{0} لم ينتهِ بعد.\r\n\r\nسيتم إلغاء {1} من العمليات المنتظرة.\r\n\r\nهل تريد إغلاق النافذة وتركه يكمل في نافذة PowerShell؟\r\n\r\nالبرنامج سيغلق تلقائياً عند الانتهاء. ينتظر حتى 120 دقيقة، وبعدها يطلب إيقاف العملية ويخرج. إذا اخترت لا، يطلب الإيقاف ويغلق الآن، وقد يكمل برنامج التثبيت الشغال حتى ينتهي. زر الإلغاء يبقي البرنامج مفتوحاً.",
+    "{0} has not finished yet.\r\n\r\nClose the window and let it finish in the console?\r\n\r\nWinUtil will exit on its own when the job is done. It waits up to 120\r\nminutes, then requests that the job stop and exits. If you choose not to\r\nwait, WinUtil requests a stop and closes now. An installer already running\r\nmay continue until it returns. Cancel keeps WinUtil open.": "{0} لم ينتهِ بعد.\r\n\r\nهل تريد إغلاق النافذة وتركه يكمل في نافذة PowerShell؟\r\n\r\nالبرنامج سيغلق تلقائياً عند الانتهاء. ينتظر حتى 120 دقيقة، وبعدها يطلب إيقاف العملية ويخرج. إذا اخترت لا، يطلب الإيقاف ويغلق الآن، وقد يكمل برنامج التثبيت الشغال حتى ينتهي. زر الإلغاء يبقي البرنامج مفتوحاً.",
+    "Queued operations": "العمليات المنتظرة",
+    "Nothing is running. {0} queued operation(s) will be discarded.\n\nClose WinUtil anyway?": "ما فيه عملية شغالة، لكن سيتم إلغاء {0} من العمليات المنتظرة.\n\nهل تريد الإغلاق؟",
+    "DISM completed successfully. Restart Windows, then run 'sfc /scannow' as administrator to finish the scan.": "اكتمل DISM بنجاح. أعد تشغيل ويندوز، ثم شغّل الأمر sfc /scannow كمسؤول لإكمال الفحص.",
+    "System Corruption Scan": "فحص ملفات النظام",
+    "Running: {0}": "شغال الآن: {0}",
+    "Nothing running": "ما فيه عملية شغالة",
+    "Run sooner": "قدّمها",
+    "Run later": "أخّرها",
+    "Cancel": "إلغاء",
+    "Install": "تثبيت البرامج",
+    "Uninstall": "إزالة البرامج",
+    "Tweaks": "التحسينات",
+    "Undo tweaks": "التراجع عن التحسينات",
+    "Upgrade all Applications": "تحديث كل البرامج",
+    "Installing apps...": "جاري تثبيت البرامج...",
+    "Uninstalling apps...": "جاري إزالة البرامج...",
+    "Applying tweaks...": "جاري تطبيق التحسينات...",
+    "Undoing tweaks...": "جاري التراجع عن التحسينات...",
+    "Applying toggles...": "جاري تطبيق الخيارات...",
+    "Installing Windows features...": "جاري تثبيت ميزات ويندوز...",
+    "Installing AppX packages...": "جاري تثبيت حزم AppX...",
+    "Removing AppX packages...": "جاري إزالة حزم AppX...",
+    "Checking what is already installed": "جاري فحص المثبت على جهازك",
+    "Checking what is already installed...": "جاري فحص المثبت على جهازك...",
+    "Installing Chocolatey packages ({0}/{1})": "جاري تثبيت حزم Chocolatey ({0}/{1})",
+    "Installed Chocolatey packages ({0}/{1})": "تم تثبيت حزم Chocolatey ({0}/{1})",
+    "Uninstalling Chocolatey packages ({0}/{1})": "جاري إزالة حزم Chocolatey ({0}/{1})",
+    "Uninstalled Chocolatey packages ({0}/{1})": "تمت إزالة حزم Chocolatey ({0}/{1})",
+    "Installing {0} ({1}/{2})": "جاري تثبيت {0} ({1}/{2})",
+    "Installed {0} ({1}/{2})": "تم تثبيت {0} ({1}/{2})",
+    "Uninstalling {0} ({1}/{2})": "جاري إزالة {0} ({1}/{2})",
+    "Uninstalled {0} ({1}/{2})": "تمت إزالة {0} ({1}/{2})",
+    "Removing {0} ({1}/{2})": "جاري إزالة {0} ({1}/{2})",
+    "Removed {0} ({1}/{2})": "تمت إزالة {0} ({1}/{2})",
+    "Undoing {0} ({1}/{2})": "جاري التراجع عن: {0} ({1}/{2})",
+    "Upgrading all WinGet packages": "جاري تحديث كل حزم WinGet",
+    "Upgrading all Chocolatey packages": "جاري تحديث كل حزم Chocolatey",
+    "Preparing WinGet": "جاري تجهيز WinGet",
+    "Preparing Chocolatey": "جاري تجهيز Chocolatey",
+    "Repairing WinGet": "جاري إصلاح WinGet",
+    "Installing Chocolatey": "جاري تثبيت Chocolatey",
+    "Checking the disk for errors ({0}/{1})": "جاري فحص القرص ({0}/{1})",
+    "Repairing the Windows image ({0}/{1})": "جاري إصلاح صورة ويندوز ({0}/{1})",
+    "Scanning protected system files ({0}/{1})": "جاري فحص ملفات النظام المحمية ({0}/{1})",
+    "Install finished": "اكتمل تثبيت البرامج",
+    "Uninstall finished": "اكتملت إزالة البرامج",
+    "Tweaks finished": "اكتمل تطبيق التحسينات",
+    "Undo tweaks finished": "اكتمل التراجع عن التحسينات",
+    "Install finished with {0} error(s)": "انتهى تثبيت البرامج مع {0} من الأخطاء",
+    "Install finished with {0} warning(s)": "انتهى تثبيت البرامج مع {0} من التنبيهات",
+    "Install failed": "فشل تثبيت البرامج",
+    "Uninstall finished with {0} error(s)": "انتهت إزالة البرامج مع {0} من الأخطاء",
+    "Uninstall finished with {0} warning(s)": "انتهت إزالة البرامج مع {0} من التنبيهات",
+    "Uninstall failed": "فشلت إزالة البرامج",
+    "Tweaks finished with {0} error(s)": "انتهى تطبيق التحسينات مع {0} من الأخطاء",
+    "Tweaks finished with {0} warning(s)": "انتهى تطبيق التحسينات مع {0} من التنبيهات",
+    "Tweaks failed": "فشل تطبيق التحسينات",
+    "Undo tweaks finished with {0} error(s)": "انتهى التراجع عن التحسينات مع {0} من الأخطاء",
+    "Undo tweaks finished with {0} warning(s)": "انتهى التراجع عن التحسينات مع {0} من التنبيهات",
+    "Undo tweaks failed": "فشل التراجع عن التحسينات",
+    "{0} finished with {1} error(s)": "انتهى مع {1} من الأخطاء: {0}",
+    "{0} finished with {1} warning(s)": "انتهى مع {1} من التنبيهات: {0}",
+    "{0} finished": "اكتمل: {0}",
+    "{0} failed": "فشل: {0}",
+    "{0} could not start": "تعذر بدء: {0}",
+    "Stopping {0}": "جاري إيقاف: {0}"
   },
   "gameservers": {
     "AwsBahrain": {
@@ -1358,7 +1452,6 @@
     "- تأجيل تحديثات الميزات لمدة 365 يوماً": "- Defers feature updates for 365 days",
     "- تأجيل تحديثات الجودة لمدة 4 أيام": "- Defers quality updates for 4 days",
     "- استبعاد التعريفات من تحديثات الجودة": "- Excludes drivers from quality updates",
-    "- منع إعادة التشغيل التلقائي أثناء تسجيل دخول المستخدم": "- Prevents automatic restarts while a user is signed in",
     "متاح في إصدارات ويندوز Pro وEnterprise وEducation.": "Available on Windows Pro, Enterprise, and Education editions.",
     "تطبيق المقترح": "Apply Recommended",
     "افتراضي ويندوز": "Windows Default",
@@ -1394,7 +1487,6 @@
     "ملف النسخة": "Image file",
     "إصدار ويندوز": "Windows edition",
     "إضافة تعريفات الجهاز الحالي": "Inject current system drivers",
-    "يضيف تعريفات التخزين لبرنامج الإعداد وكل التعريفات المصدرة إلى الإصدار المختار في install.wim.": "Stages boot-storage drivers for Setup and adds all exported drivers to the selected install.wim edition in one DISM pass.",
     "بدء تعديل وإنشاء ISO": "Run Windows ISO Modification and Creator",
     "ماذا سيحدث للنسخة": "What this does to the image",
     "حذف التطبيقات المثبتة مسبقاً وإعداد OneDrive": "Removes the preinstalled apps and the OneDrive setup",
@@ -1422,8 +1514,6 @@
     " تحديد الكل ": " Select All ",
     " مسح التحديد ": " Clear Selection ",
     "ملاحظة: اختر حزم AppX التي تريد تثبيتها أو إزالتها.": "Note: Select the Windows AppX packages you wish to install or remove.",
-    "زر التثبيت يستخدم الملف المحلي إذا توفر، وإلا يثبت من متجر مايكروسوفت.": "Install Selected registers a local manifest when available, then falls back to the Microsoft Store.",
-    "زر الإزالة يحذف الحزم للمستخدم الحالي ولكل الحسابات الجديدة.": "Remove Selected removes packages for the current user and all new user profiles.",
     "الرجوع للتحسينات": "Back to Tweaks",
     "تثبيت المحدد": "Install Selected",
     "إزالة المحدد": "Remove Selected",
@@ -1473,6 +1563,17 @@
     "معلومات الهارد تتحدث كل 30 ثانية. ويندوز ما يعطي حرارة الرامات، فنعرض استخدامها وسرعتها.": "Drive information refreshes every 30 seconds. Windows does not report memory temperature, so memory use and speed are shown instead.",
     "آخر دقيقتين": "The last two minutes",
     "خل البرنامج مفتوح على هذا التبويب وأنت تلعب، وإذا صار الكرت أو المعالج حار بيطلع لك تنبيه من ويندوز.": "Leave the app open on this tab while you play, and Windows will notify you if the graphics card or processor gets hot.",
-    " حدّث الحين ": " Update now "
+    " حدّث الحين ": " Update now ",
+    "العمليات الشغالة والمنتظرة": "Running and queued operations",
+    "طابور العمليات": "Queue",
+    "جاري التثبيت...": "Installing...",
+    "جاري تطبيق التحسينات...": "Applying tweaks...",
+    "قد ياخذ عدة دقائق. التقدم ظاهر في الأسفل.": "This can take several minutes. Progress is shown below.",
+    "الخطوة السابقة": "Previous Step",
+    "الخطوة التالية": "Next Step",
+    "- إشعارك عندما تكون التحديثات المنزلة جاهزة للتثبيت": "- Notifies when downloaded updates are ready to install",
+    "يضيف تعريفات التخزين لبرنامج الإعداد، ويضيف التعريفات المصدرة واحداً واحداً إلى الإصدار المختار في install.wim، ويتخطى غير المتوافق منها.": "Injects boot-storage drivers for Setup and adds exported drivers to the selected install.wim edition individually, skipping incompatible packages.",
+    "زر التثبيت يستخدم الملف المحلي للمستخدم الحالي إذا توفر، وإلا يثبت من متجر مايكروسوفت.": "'Install Selected' registers a local manifest for the current user when available, then falls back to the Microsoft Store.",
+    "زر الإزالة يحذف الحزم لكل المستخدمين ويمنع تثبيتها تلقائياً في الحسابات الجديدة.": "'Remove Selected' removes packages for all users and stops new profiles from getting them by default."
   }
 }

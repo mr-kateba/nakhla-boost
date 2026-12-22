@@ -1,8 +1,8 @@
 {
   "shared": {
-    "AppEntryWidth": "220",
-    "AppEntryFontSize": "13.2",
-    "AppEntryIconSize": "28",
+    "AppEntryWidth": "242",
+    "AppEntryFontSize": "14.5",
+    "AppEntryIconSize": "31",
     "AppEntryMargin": "3",
     "AppEntryBorderThickness": "1",
     "CustomDialogFontSize": "12",
@@ -46,6 +46,11 @@
     "ButtonCornerRadius": "2"
   },
   "Light": {
+    "AppIconShadowColor": "#0B0B0C",
+    "AppIconShadowOpacity": "0",
+    "MainGradientTopColor": "#F3F3F0",
+    "MainGradientBottomColor": "#F3F3F0",
+    "SurfaceBackgroundColor": "#FFFFFF",
     "AppInstallUnselectedColor": "#FFFFFF",
     "AppInstallHighlightedColor": "#EDEDE8",
     "AppInstallSelectedColor": "#FBEFC2",
@@ -54,7 +59,7 @@
     "LabelboxForegroundColor": "#0B0B0C",
     "MainForegroundColor": "#0B0B0C",
     "MainBackgroundColor": "#F3F3F0",
-    "LabelBackgroundColor": "#F3F3F0",
+    "LabelBackgroundColor": "Transparent",
     "LinkForegroundColor": "#7A5C00",
     "LinkHoverForegroundColor": "#0B0B0C",
     "ScrollBarBackgroundColor": "#B9B9B2",
@@ -88,6 +93,11 @@
     "BorderOpacity": "0.2"
   },
   "Dark": {
+    "AppIconShadowColor": "#0B0B0C",
+    "AppIconShadowOpacity": "0",
+    "MainGradientTopColor": "#0B0B0C",
+    "MainGradientBottomColor": "#0B0B0C",
+    "SurfaceBackgroundColor": "#141416",
     "AppInstallUnselectedColor": "#141416",
     "AppInstallHighlightedColor": "#232327",
     "AppInstallSelectedColor": "#2B2610",
@@ -96,7 +106,7 @@
     "LabelboxForegroundColor": "#F3F3F0",
     "MainForegroundColor": "#F3F3F0",
     "MainBackgroundColor": "#0B0B0C",
-    "LabelBackgroundColor": "#0B0B0C",
+    "LabelBackgroundColor": "Transparent",
     "LinkForegroundColor": "#F5C518",
     "LinkHoverForegroundColor": "#FFD43B",
     "ScrollBarBackgroundColor": "#2B2B2F",

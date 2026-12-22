@@ -2,6 +2,10 @@ name: Unit Tests
 
 on:
   push:
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   lint:
@@ -9,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Install PSScriptAnalyzer
       run: |
         Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
@@ -31,19 +37,21 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
 
     - name: Install Pester
       run: |
         Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
-        Install-Module -Name Pester -RequiredVersion 5.8.0 -Force -SkipPublisherCheck -AllowClobber
-        Import-Module Pester -RequiredVersion 5.8.0 -Force
+        Install-Module -Name Pester -RequiredVersion 6.2.0 -Force -SkipPublisherCheck -AllowClobber
+        Import-Module Pester -RequiredVersion 6.2.0 -Force
         Get-Module Pester | Select-Object Name, Version, Path
       shell: pwsh
 
     - name: Run Pester tests
       run: |
         Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
-        Import-Module Pester -RequiredVersion 5.8.0 -Force
+        Import-Module Pester -RequiredVersion 6.2.0 -Force
         Invoke-Pester -Path 'pester/*.Tests.ps1' -Output Detailed -CI
 
       shell: pwsh

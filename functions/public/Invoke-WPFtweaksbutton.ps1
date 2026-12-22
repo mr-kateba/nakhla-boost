@@ -19,7 +19,7 @@ function Invoke-WPFtweaksbutton {
 
   Write-WinUtilLog -Component "Tweaks" -Message "Tweaks requested: $(@($Tweaks).Count) selected tweak(s), DNS provider: $dnsProvider"
 
-  Start-WinUtilJob -Name "Tweaks" -Description "Applying tweaks" -Parameters @{
+  Start-WinUtilJob -Name "Tweaks" -Description "Applying tweaks" -QueueIfBusy -Parameters @{
     Tweaks = @($Tweaks)
     DnsProvider = $dnsProvider
   } -ScriptBlock {
@@ -54,7 +54,7 @@ function Invoke-WPFtweaksbutton {
 
     foreach ($tweak in $tweaksToRun) {
       # {0} is the entry key and {3} its display name, so a translation can show the readable name
-      $status = (Get-WinUtilText -Key "ApplyingStep" -Default "Applying {0} ({1}/{2})") -f $tweak, ($completedSteps + 1), $totalSteps, $sync.configs.tweaks.$tweak.Content
+      $status = (Get-WinUtilText -Key "ApplyingStep" -Default "Applying {3} ({1}/{2})") -f $tweak, ($completedSteps + 1), $totalSteps, (Get-WinUtilTweakDisplayName -Key $tweak)
       Step-WinUtilJob -Status $status -Percent ([int](($completedSteps / $totalSteps) * 100))
       Measure-WinUtilStep -Scope "Tweaks" -Name $tweak -ScriptBlock {
         Invoke-WinUtilTweaks $tweak

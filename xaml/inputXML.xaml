@@ -86,12 +86,17 @@
         <Setter Property="BorderBrush" Value="Gray"/>
         <Setter Property="BorderThickness" Value="{DynamicResource AppEntryBorderThickness}"/>
         <Setter Property="CornerRadius" Value="2"/>
-        <Setter Property="Padding" Value="6,4"/>
-        <Setter Property="Width" Value="{DynamicResource AppEntryWidth}"/>
+        <Setter Property="Width" Value="{DynamicResource AppEntryCardWidth}"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="Margin" Value="{DynamicResource AppEntryMargin}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Background" Value="{DynamicResource AppInstallUnselectedColor}"/>
+        <Style.Triggers>
+            <!-- A selected card carries its own colour, which wins over this -->
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AppInstallHighlightedColor}"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="AppEntryCheckboxStyle" TargetType="CheckBox">
         <Setter Property="Background" Value="Transparent"/>
@@ -102,6 +107,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <ContentPresenter Content="{TemplateBinding Content}"
+                                      Margin="7,5"
                                       VerticalAlignment="Center"
                                       HorizontalAlignment="Left"/>
                 </ControlTemplate>
@@ -115,6 +121,30 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Margin" Value="{DynamicResource AppEntryMargin}"/>
         <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <!-- A very soft shadow, in a colour that follows the theme, lifts each logo off the card -->
+    <Style x:Key="AppEntryIconPlateStyle" TargetType="Border">
+        <Setter Property="Width" Value="{DynamicResource AppEntryIconSize}"/>
+        <Setter Property="Height" Value="{DynamicResource AppEntryIconSize}"/>
+        <Setter Property="CornerRadius" Value="2"/>
+        <Setter Property="Padding" Value="2"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+    </Style>
+    <Style x:Key="AppEntryIconStyle" TargetType="Image">
+        <Setter Property="Stretch" Value="Uniform"/>
+        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect ShadowDepth="0" BlurRadius="7" Opacity="{DynamicResource AppIconShadowOpacity}" Color="{DynamicResource CAppIconShadowColor}"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="AppEntryIconLetterStyle" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="FontSize" Value="{DynamicResource AppEntryFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ToggleButtonOnColor}"/>
     </Style>
     <Style x:Key="AppEntryButtonStyle" TargetType="Button">
         <Setter Property="Width" Value="{DynamicResource IconButtonSize}"/>
@@ -358,6 +388,11 @@
             <Setter Property="Foreground" Value="{DynamicResource LabelboxForegroundColor}"/>
             <Setter Property="Background" Value="{DynamicResource LabelBackgroundColor}"/>
         </Style>
+        <Style x:Key="TabButtonLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource TabButtonFontSize}"/>
+            <Setter Property="LineHeight" Value="{DynamicResource TabButtonFontSize}"/>
+            <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+        </Style>
         <Style x:Key="TabToggleButton" TargetType="{x:Type ToggleButton}">
             <Setter Property="Margin" Value="{DynamicResource ButtonMargin}"/>
             <Setter Property="Content" Value=""/>
@@ -378,7 +413,7 @@
                                 <ContentPresenter
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Margin="10,2,10,2"/>
+                                    Margin="10,0"/>
                             </Border>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -387,7 +422,7 @@
                                 <Setter Property="Panel.ZIndex" Value="2000"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="BorderBrush" Value="{DynamicResource ToggleButtonOnColor}"/>
+                                <Setter TargetName="ButtonGlow" Property="BorderBrush" Value="{DynamicResource ToggleButtonOnColor}"/>
                                 <Setter Property="BorderThickness" Value="2"/>
                                 <Setter TargetName="BackgroundBorder" Property="Background" Value="{DynamicResource ButtonBackgroundSelectedColor}"/>
                             </Trigger>
@@ -553,7 +588,7 @@
         <!-- Checkbox template -->
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}"/>
-            <Setter Property="Background" Value="{DynamicResource MainBackgroundColor}"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
             <Setter Property="FontFamily" Value="{DynamicResource FontFamily}"/>
             <Setter Property="TextElement.FontFamily" Value="{DynamicResource FontFamily}"/>
@@ -609,7 +644,7 @@
         </Style>
         <Style TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}"/>
-            <Setter Property="Background" Value="{DynamicResource MainBackgroundColor}"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
             <Setter Property="FontFamily" Value="{DynamicResource FontFamily}"/>
             <Setter Property="Template">
@@ -819,7 +854,7 @@
 
 
         <Style x:Key="BorderStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource MainBackgroundColor}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBackgroundColor}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="4"/>
@@ -1015,7 +1050,14 @@
             </Setter>
         </Style>
     </Window.Resources>
-    <Grid Background="{DynamicResource MainBackgroundColor}" ShowGridLines="False" Name="WPFMainGrid" Width="Auto" Height="Auto" HorizontalAlignment="Stretch">
+    <Grid ShowGridLines="False" Name="WPFMainGrid" Width="Auto" Height="Auto" HorizontalAlignment="Stretch">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="{DynamicResource CMainGradientTopColor}" Offset="0"/>
+                <GradientStop Color="{DynamicResource CMainGradientTopColor}" Offset="0.3"/>
+                <GradientStop Color="{DynamicResource CMainGradientBottomColor}" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -1046,7 +1088,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Search Bar and Action Buttons -->
-            <Grid Name="GridBesideNavDockPanel" Grid.Column="1" Background="{DynamicResource MainBackgroundColor}" ShowGridLines="False" Height="Auto">
+            <Grid Name="GridBesideNavDockPanel" Grid.Column="1" Background="Transparent" ShowGridLines="False" Height="Auto">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="2*"/> <!-- Search bar area - priority space -->
                     <ColumnDefinition Width="Auto"/><!-- Buttons area -->
@@ -1069,7 +1111,7 @@
                             Name="SearchBarIcon"
                             VerticalAlignment="Center" HorizontalAlignment="Right"
                             FontFamily="Segoe MDL2 Assets"
-                            Foreground="{DynamicResource ButtonBackgroundSelectedColor}"
+                            Foreground="{DynamicResource MainForegroundColor}" Opacity="0.6"
                             FontSize="{DynamicResource IconFontSize}"
                             Margin="0,0,8,0" Width="Auto" Height="Auto">&#xE721;
                         </TextBlock>
@@ -1085,10 +1127,43 @@
 
                 <!-- Buttons Container -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="5,5,5,5">
+                    <Button Name="JobQueueButton"
+                        Style="{StaticResource HoverButtonStyle}"
+                        BorderBrush="Transparent"
+                        Background="Transparent"
+                        Foreground="{DynamicResource MainForegroundColor}"
+                        MinWidth="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
+                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Margin="0,0,2,0"
+                        Visibility="Collapsed"
+                        ToolTip="العمليات الشغالة والمنتظرة"
+                        AutomationProperties.Name="طابور العمليات">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource SettingsIconFontSize}" VerticalAlignment="Center">&#xE823;</TextBlock>
+                            <TextBlock Name="JobQueueCount" FontSize="{DynamicResource ButtonFontSize}" FontWeight="Bold" VerticalAlignment="Center" Margin="3,0,3,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Popup Name="JobQueuePopup"
+                        IsOpen="False" StaysOpen="False"
+                        PlacementTarget="{Binding ElementName=JobQueueButton}" Placement="Bottom"
+                        HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Border Background="{DynamicResource MainBackgroundColor}" BorderBrush="{DynamicResource MainForegroundColor}" BorderThickness="1" CornerRadius="0" Margin="0">
+                            <StackPanel Width="260" Background="{DynamicResource MainBackgroundColor}">
+                                <TextBlock Name="JobQueueRunning"
+                                    FontSize="{DynamicResource ButtonFontSize}" FontWeight="Bold"
+                                    Foreground="{DynamicResource MainForegroundColor}"
+                                    TextTrimming="CharacterEllipsis"
+                                    Margin="10,5,10,5"/>
+                                <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Name="JobQueueItems" Margin="5,0,5,5"/>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
                     <Button Name="ThemeButton"
                         Style="{StaticResource HoverButtonStyle}"
                         BorderBrush="Transparent"
-                    Background="{DynamicResource MainBackgroundColor}"
+                    Background="Transparent"
                     Foreground="{DynamicResource MainForegroundColor}"
                     FontSize="{DynamicResource SettingsIconFontSize}"
                     Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
@@ -1127,7 +1202,7 @@
                     <Button Name="FontScalingButton"
                         Style="{StaticResource HoverButtonStyle}"
                         BorderBrush="Transparent"
-                    Background="{DynamicResource MainBackgroundColor}"
+                    Background="Transparent"
                     Foreground="{DynamicResource MainForegroundColor}"
                     FontSize="{DynamicResource SettingsIconFontSize}"
                     Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
@@ -1200,7 +1275,7 @@
                     <Button Name="SettingsButton"
                         Style="{StaticResource HoverButtonStyle}"
                         BorderBrush="Transparent"
-                    Background="{DynamicResource MainBackgroundColor}"
+                    Background="Transparent"
                     Foreground="{DynamicResource MainForegroundColor}"
                     FontSize="{DynamicResource SettingsIconFontSize}"
                     Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
@@ -1245,7 +1320,7 @@
                         Style="{StaticResource HoverButtonStyle}"
                         BorderThickness="0"
                         BorderBrush="Transparent"
-                        Background="{DynamicResource MainBackgroundColor}"
+                        Background="Transparent"
                         Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
                         HorizontalAlignment="Right" VerticalAlignment="Center"
                         Margin="0"
@@ -1258,7 +1333,7 @@
                     <Button
                         BorderThickness="0"
                         BorderBrush="Transparent"
-                        Background="{DynamicResource MainBackgroundColor}"
+                        Background="Transparent"
                         Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
                         HorizontalAlignment="Right" VerticalAlignment="Center"
                         Margin="0,0,0,0"
@@ -1287,7 +1362,7 @@
                         Style="{StaticResource HoverButtonStyle}"
                         BorderThickness="0"
                         BorderBrush="Transparent"
-                        Background="{DynamicResource MainBackgroundColor}"
+                        Background="Transparent"
                         Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
                         HorizontalAlignment="Right" VerticalAlignment="Center"
                         Margin="0"
@@ -1415,15 +1490,83 @@
                     </WrapPanel>
 
                     <Grid Grid.Row="1" Margin="{DynamicResource TabContentMargin}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                        <Grid Name="WPFInstallContentGrid">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                        <Grid Name="appscategory" Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <Grid Name="appscategory" Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            </Grid>
+
+                            <Grid Name="appspanel" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            </Grid>
                         </Grid>
 
-                        <Grid Name="appspanel" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <!-- ─── Install working view: shown while Install/Uninstall/Upgrade runs ─── -->
+                        <Grid Name="WPFInstallWorkingPanel" Visibility="Collapsed" Background="Transparent"
+                              HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <StackPanel MaxWidth="620" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                <!-- BitmapCache because this is text: without it WPF re-rasterises the
+                                     glyph every frame on the interface thread and the spin stutters.
+                                     Cached, the rotation is a transform on an image the GPU already has. -->
+                                <TextBlock Name="WPFInstallWorkingSpinner"
+                                           Text="&#xE895;"
+                                           FontFamily="Segoe MDL2 Assets"
+                                           FontSize="{DynamicResource Win11StepHeroFontSize}"
+                                           Foreground="{DynamicResource LabelboxForegroundColor}"
+                                           Background="Transparent"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,0,0,14"
+                                           RenderTransformOrigin="0.5,0.5"
+                                           CacheMode="BitmapCache">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="0"/>
+                                    </TextBlock.RenderTransform>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <!-- Tied to visibility, not to Loaded: the panel stays loaded
+                                                     while collapsed, so a Loaded trigger would spin forever -->
+                                                <DataTrigger Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True">
+                                                    <DataTrigger.EnterActions>
+                                                        <BeginStoryboard Name="InstallSpin">
+                                                            <Storyboard RepeatBehavior="Forever">
+                                                                <DoubleAnimation
+                                                                    Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                    From="0" To="360" Duration="0:0:1.4"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.EnterActions>
+                                                    <DataTrigger.ExitActions>
+                                                        <StopStoryboard BeginStoryboardName="InstallSpin"/>
+                                                    </DataTrigger.ExitActions>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Name="WPFInstallWorkingLabel"
+                                           FontSize="{DynamicResource Win11StepTitleFontSize}"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource LabelboxForegroundColor}"
+                                           Background="Transparent"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,6"
+                                           Text="جاري التثبيت..."/>
+                                <TextBlock FontSize="{DynamicResource FontSize}"
+                                           Foreground="{DynamicResource MainForegroundColor}"
+                                           Background="Transparent"
+                                           Opacity="0.75"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="520"
+                                           Margin="0,0,0,20"
+                                           Text="قد ياخذ عدة دقائق. التقدم ظاهر في الأسفل."/>
+                            </StackPanel>
                         </Grid>
                     </Grid>
                 </Grid>
@@ -1436,7 +1579,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="0" Margin="{DynamicResource TabContentMargin}">
+                    <ScrollViewer Name="WPFTweaksContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="0" Margin="{DynamicResource TabContentMargin}">
                         <Grid Background="Transparent">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -1461,7 +1604,7 @@
                             </Grid>
 
                             <Border Grid.ColumnSpan="2" Grid.Row="2" Grid.Column="0" Style="{StaticResource BorderStyle}">
-                                <StackPanel Background="{DynamicResource MainBackgroundColor}" Orientation="Horizontal" HorizontalAlignment="Left">
+                                <StackPanel Background="Transparent" Orientation="Horizontal" HorizontalAlignment="Left">
                                     <TextBlock Padding="10">
                                         ملاحظة: مرر الماوس فوق أي خيار لتشوف شرحه. انتبه، كثير من هذه التحسينات تعدل النظام بشكل كبير.
                                         <LineBreak/>الاختيارات المقترحة مناسبة للمستخدم العادي، وإذا لست متأكداً لا تختر شيئاً غيرها!
@@ -1470,12 +1613,79 @@
                             </Border>
                         </Grid>
                     </ScrollViewer>
-                    <Border Grid.Row="1" Background="{DynamicResource MainBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="2" HorizontalAlignment="Stretch" Padding="10">
+                    <Border Name="WPFTweaksActionBar" Grid.Row="1" Background="{DynamicResource MainBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="2" HorizontalAlignment="Stretch" Padding="10">
                         <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0">
                             <Button Name="WPFTweaksbutton" Content="تطبيق التحسينات" Margin="5" Width="{DynamicResource ButtonWidth}" Height="{DynamicResource ButtonHeight}"/>
                             <Button Name="WPFUndoall" Content="التراجع عن المحدد" Margin="5" Width="{DynamicResource ButtonWidth}" Height="{DynamicResource ButtonHeight}"/>
                         </WrapPanel>
                     </Border>
+
+                    <!-- ─── Tweaks working view: shown while Tweaks/Undo runs ─── -->
+                    <Grid Name="WPFTweaksWorkingPanel" Grid.Row="0" Grid.RowSpan="2" Visibility="Collapsed"
+                          Background="{DynamicResource MainBackgroundColor}"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <StackPanel MaxWidth="620" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                            <!-- BitmapCache because this is text: without it WPF re-rasterises the
+                                 glyph every frame on the interface thread and the spin stutters.
+                                 Cached, the rotation is a transform on an image the GPU already has. -->
+                            <TextBlock Name="WPFTweaksWorkingSpinner"
+                                       Text="&#xE895;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="{DynamicResource Win11StepHeroFontSize}"
+                                       Foreground="{DynamicResource LabelboxForegroundColor}"
+                                       Background="Transparent"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,14"
+                                       RenderTransformOrigin="0.5,0.5"
+                                       CacheMode="BitmapCache">
+                                <TextBlock.RenderTransform>
+                                    <RotateTransform Angle="0"/>
+                                </TextBlock.RenderTransform>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <!-- Tied to visibility, not to Loaded: the panel stays loaded
+                                                 while collapsed, so a Loaded trigger would spin forever -->
+                                            <DataTrigger Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True">
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard Name="TweaksSpin">
+                                                        <Storyboard RepeatBehavior="Forever">
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                From="0" To="360" Duration="0:0:1.4"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+                                                <DataTrigger.ExitActions>
+                                                    <StopStoryboard BeginStoryboardName="TweaksSpin"/>
+                                                </DataTrigger.ExitActions>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Name="WPFTweaksWorkingLabel"
+                                       FontSize="{DynamicResource Win11StepTitleFontSize}"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource LabelboxForegroundColor}"
+                                       Background="Transparent"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,6"
+                                       Text="جاري تطبيق التحسينات..."/>
+                            <TextBlock FontSize="{DynamicResource FontSize}"
+                                       Foreground="{DynamicResource MainForegroundColor}"
+                                       Background="Transparent"
+                                       Opacity="0.75"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxWidth="520"
+                                       Margin="0,0,0,20"
+                                       Text="قد ياخذ عدة دقائق. التقدم ظاهر في الأسفل."/>
+                        </StackPanel>
+                    </Grid>
                 </Grid>
             </TabItem>
             <TabItem Header="Config" Visibility="Collapsed" Name="WPFTab3">
@@ -1531,7 +1741,7 @@
                                         <TextBlock Text="- تأجيل تحديثات الميزات لمدة 365 يوماً" TextWrapping="Wrap" Margin="0,0,0,7" Foreground="{DynamicResource MainForegroundColor}"/>
                                         <TextBlock Text="- تأجيل تحديثات الجودة لمدة 4 أيام" TextWrapping="Wrap" Margin="0,0,0,7" Foreground="{DynamicResource MainForegroundColor}"/>
                                         <TextBlock Text="- استبعاد التعريفات من تحديثات الجودة" TextWrapping="Wrap" Margin="0,0,0,7" Foreground="{DynamicResource MainForegroundColor}"/>
-                                        <TextBlock Text="- منع إعادة التشغيل التلقائي أثناء تسجيل دخول المستخدم" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource MainForegroundColor}"/>
+                                        <TextBlock Text="- إشعارك عندما تكون التحديثات المنزلة جاهزة للتثبيت" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource MainForegroundColor}"/>
                                         <TextBlock Text="متاح في إصدارات ويندوز Pro وEnterprise وEducation."
                                                    FontSize="11"
                                                    FontStyle="Italic"
@@ -1658,6 +1868,7 @@
                                 Background="Transparent"
                                 HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Panel.ZIndex="1"
+                                AutomationProperties.Name="الخطوة السابقة"
                                 ToolTip="الرجوع للخطوة السابقة">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource HoverButtonStyle}">
@@ -1680,6 +1891,7 @@
                                 Background="Transparent"
                                 HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Panel.ZIndex="1"
+                                AutomationProperties.Name="الخطوة التالية"
                                 ToolTip="الانتقال للخطوة التالية">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource HoverButtonStyle}">
@@ -1861,7 +2073,7 @@
                                 </Style>
 
                                 <Style x:Key="Win11InfoPanel" TargetType="Border">
-                                    <Setter Property="Background" Value="{DynamicResource MainBackgroundColor}"/>
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceBackgroundColor}"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
                                     <Setter Property="BorderThickness" Value="1"/>
                                     <Setter Property="CornerRadius" Value="2"/>
@@ -1901,6 +2113,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <TextBox Grid.Column="0"
                                                          Name="WPFWin11ISOPath"
+                                                         AutomationProperties.Name="ملف ISO"
                                                          FlowDirection="LeftToRight"
                                                          IsReadOnly="True"
                                                          VerticalAlignment="Center"
@@ -1983,6 +2196,7 @@
                                         <StackPanel>
                                             <TextBlock Style="{StaticResource Win11StepLabel}" Text="إصدار ويندوز"/>
                                             <ComboBox Name="WPFWin11ISOEditionComboBox"
+                                                      AutomationProperties.Name="إصدار ويندوز"
                                                       FontSize="{DynamicResource FontSize}"
                                                       Foreground="{DynamicResource MainForegroundColor}"
                                                       Background="{DynamicResource MainBackgroundColor}"
@@ -1995,7 +2209,7 @@
                                                       Foreground="{DynamicResource MainForegroundColor}"
                                                       IsChecked="False"
                                                       Cursor="Hand"
-                                                      ToolTip="يضيف تعريفات التخزين لبرنامج الإعداد وكل التعريفات المصدرة إلى الإصدار المختار في install.wim."/>
+                                                      ToolTip="يضيف تعريفات التخزين لبرنامج الإعداد، ويضيف التعريفات المصدرة واحداً واحداً إلى الإصدار المختار في install.wim، ويتخطى غير المتوافق منها."/>
                                         </StackPanel>
                                     </Border>
 
@@ -2080,6 +2294,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <ComboBox Grid.Column="0"
                                                           Name="WPFWin11ISOUSBDriveComboBox"
+                                                          AutomationProperties.Name="فلاشة USB"
                                                           Foreground="{DynamicResource MainForegroundColor}"
                                                           Background="{DynamicResource MainBackgroundColor}"
                                                           VerticalAlignment="Center"
@@ -2208,6 +2423,7 @@
                                      here to sit under. -->
                                 <!-- The log is English, so it reads left to right inside the Arabic window -->
                                 <TextBox Name="WPFWin11ISOStatusLog"
+                                         AutomationProperties.Name="سجل الحالة"
                                          FlowDirection="LeftToRight"
                                          IsReadOnly="True"
                                          TextWrapping="Wrap"
@@ -2256,13 +2472,13 @@
                             </Grid>
 
                             <Border Grid.Row="2" Style="{StaticResource BorderStyle}" Margin="5,15,5,5">
-                                <StackPanel Background="{DynamicResource MainBackgroundColor}" Orientation="Horizontal" HorizontalAlignment="Left">
+                                <WrapPanel Background="Transparent" Orientation="Horizontal" HorizontalAlignment="Left">
                                     <TextBlock Padding="10" TextWrapping="Wrap" Foreground="{DynamicResource MainForegroundColor}">
                                         ملاحظة: اختر حزم AppX التي تريد تثبيتها أو إزالتها.
-                                        <LineBreak/>زر التثبيت يستخدم الملف المحلي إذا توفر، وإلا يثبت من متجر مايكروسوفت.
-                                        <LineBreak/>زر الإزالة يحذف الحزم للمستخدم الحالي ولكل الحسابات الجديدة.
+                                        <LineBreak/>زر التثبيت يستخدم الملف المحلي للمستخدم الحالي إذا توفر، وإلا يثبت من متجر مايكروسوفت.
+                                        <LineBreak/>زر الإزالة يحذف الحزم لكل المستخدمين ويمنع تثبيتها تلقائياً في الحسابات الجديدة.
                                     </TextBlock>
-                                </StackPanel>
+                                </WrapPanel>
                             </Border>
                         </Grid>
                     </ScrollViewer>

@@ -157,7 +157,7 @@
         "choco": "na",
         "content": "BlurAutoClicker",
         "description": "An Auto-clicker with a few advanced features and generally better performance than popular alternatives.",
-        "link": "https://blur009.vercel.app/projects/blur-autoclicker/",
+        "link": "https://autoclicker.blur009.com/",
         "winget": "Blur009.BlurAutoClicker",
         "foss": true
     },
@@ -377,6 +377,15 @@
         "winget": "Dropbox.Dropbox",
         "foss": false
     },
+    "duckduckgo": {
+        "category": "Browsers",
+        "choco": "na",
+        "content": "DuckDuckGo",
+        "description": "The DuckDuckGo Browser is built to protect your data, not collect it. Includes private search, tracker and ad blocking (even on YouTube), and private, optional AI.",
+        "link": "https://duckduckgo.com/windows",
+        "winget": "DuckDuckGo.DesktopBrowser",
+        "foss": false
+    },
     "eaapp": {
         "category": "Games",
         "choco": "ea-app",
@@ -479,7 +488,7 @@
     },
     "flux": {
         "category": "Utilities",
-        "choco": "flux",
+        "choco": "f.lux",
         "content": "F.lux",
         "description": "f.lux adjusts the color temperature of your screen to reduce eye strain during nighttime use.",
         "link": "https://justgetflux.com/",
@@ -657,6 +666,15 @@
         "winget": "CPUID.HWMonitor",
         "foss": false
     },
+    "imhex": {
+        "category": "Pro Tools",
+        "choco": "imhex",
+        "content": "ImHex",
+        "description": "ImHex is a free and open-source hex editor for reverse engineers and programmers, featuring a custom pattern language for decoding binary formats, a disassembler, and data analysis tools.",
+        "link": "https://imhex.werwolv.net/",
+        "winget": "WerWolv.ImHex",
+        "foss": true
+    },
     "imageglass": {
         "category": "Multimedia Tools",
         "choco": "imageglass",
@@ -792,6 +810,15 @@
         "winget": "XBMCFoundation.Kodi",
         "foss": true
     },
+    "krita": {
+        "category": "Multimedia Tools",
+        "choco": "krita",
+        "content": "Krita (Image Editor)",
+        "description": "Krita is a powerful open-source painting application. It is designed for concept artists, illustrators, matte and texture artists, and the VFX industry.",
+        "link": "https://krita.org/en/features/",
+        "winget": "KDE.Krita",
+        "foss": true
+    },
     "lazygit": {
         "category": "Development",
         "choco": "lazygit",
@@ -847,7 +874,7 @@
     },
     "minitoolpartitionwizard": {
         "category": "Utilities",
-        "choco": "minitoolpartitionwizard",
+        "choco": "partitionwizard",
         "content": "MiniTool Partition Wizard",
         "description": "Comprehensive free partition manager that performs advanced operations Windows natively cannot, such as merging partitions, converting file systems, and organizing disk capacity.",
         "link": "https://www.partitionwizard.com/",
@@ -891,7 +918,7 @@
         "foss": true
     },
     "msiafterburner": {
-        "category": "Utilities",
+        "category": "Pro Tools",
         "choco": "msiafterburner",
         "content": "MSI Afterburner",
         "description": "MSI Afterburner is a graphics card overclocking utility with advanced features.",
@@ -936,7 +963,7 @@
         "foss": true
     },
     "tailscale": {
-        "category": "Utilities",
+        "category": "Pro Tools",
         "choco": "tailscale",
         "content": "Tailscale",
         "description": "The Tailscale client allows you to connect all your devices using WireGuard®, without the hassle. Tailscale makes it as easy as installing an app and signing in.",
@@ -998,7 +1025,7 @@
     "foss": true
     },
     "notepadplus": {
-        "category": "Multimedia Tools",
+        "category": "Development",
         "choco": "notepadplusplus",
         "content": "Notepad++",
         "description": "Notepad++ is a free, open-source code editor and Notepad replacement with support for multiple languages.",
@@ -1059,6 +1086,15 @@
         "link": "https://www.opautoclicker.com",
         "winget": "OPAutoClicker.OPAutoClicker",
         "foss": false
+    },
+    "opencode": {
+        "category": "Development",
+        "choco": "opencode",
+        "content": "OpenCode",
+        "description": "OpenCode is an open-source AI coding agent built for the terminal. It is provider-agnostic and supports local and hosted AI models.",
+        "link": "https://opencode.ai/",
+        "winget": "Anomaly.OpenCode",
+        "foss": true
     },
     "openrgb": {
         "category": "Utilities",
@@ -1287,11 +1323,20 @@
     },
     "processmonitor": {
         "category": "Microsoft Tools",
-        "choco": "procexp",
+        "choco": "procmon",
         "content": "Process Monitor",
         "description": "SysInternals Process Monitor is an advanced monitoring tool that shows real-time file system, registry, and process/thread activity.",
         "link": "https://docs.microsoft.com/en-us/sysinternals/downloads/procmon",
         "winget": "Microsoft.Sysinternals.ProcessMonitor",
+        "foss": false
+    },
+    "pstools": {
+        "category": "Microsoft Tools",
+        "choco": "pstools",
+        "content": "PsTools",
+        "description": "Microsoft Sysinternals PsTools provides utilities for managing local and remote Windows systems and monitoring processes. PsExec can run processes under the SYSTEM account when the user has local administrative rights on the target system.",
+        "link": "https://learn.microsoft.com/en-us/sysinternals/downloads/pstools",
+        "winget": "Microsoft.Sysinternals.PsTools",
         "foss": false
     },
     "putty": {
@@ -1340,7 +1385,7 @@
         "foss": false
     },
     "rufus": {
-        "category": "Utilities",
+        "category": "Pro Tools",
         "choco": "rufus",
         "content": "Rufus Imager",
         "description": "Rufus is a utility that helps format and create bootable USB drives, such as USB keys or pen drives.",
@@ -1382,10 +1427,10 @@
         "description": "Shell is an expanded context menu tool that adds extra functionality and customization options to the Windows context menu.",
         "link": "https://nilesoft.org/",
         "winget": "Nilesoft.Shell",
-        "foss": false
+        "foss": true
     },
     "systeminformer": {
-        "category": "Development",
+        "category": "Pro Tools",
         "choco": "systeminformer",
         "content": "System Informer",
         "description": "A free, powerful, multi-purpose tool that helps you monitor system resources, debug software and detect malware.",
@@ -1512,7 +1557,7 @@
     },
     "teamviewer": {
         "category": "Utilities",
-        "choco": "teamviewer9",
+        "choco": "teamviewer",
         "content": "TeamViewer",
         "description": "TeamViewer is a popular remote access and support software that allows you to connect to and control remote devices.",
         "link": "https://www.teamviewer.com/",
@@ -1620,7 +1665,7 @@
     },
     "unity": {
         "category": "Development",
-        "choco": "unityhub",
+        "choco": "unity-hub",
         "content": "Unity Game Engine",
         "description": "Unity is a powerful game development platform for creating 2D, 3D, augmented reality, and virtual reality games.",
         "link": "https://unity.com/",
@@ -1762,6 +1807,15 @@
         "winget": "msstore:9NKSQGP7F2NH",
         "foss": false
     },
+    "windirstat": {
+        "category": "Utilities",
+        "choco": "windirstat",
+        "content": "WinDirStat",
+        "description": "WinDirStat is a disk usage statistics viewer and cleanup tool for Windows.",
+        "link": "https://windirstat.net/",
+        "winget": "WinDirStat.WinDirStat",
+        "foss": true
+    },
     "wingetui": {
         "category": "Utilities",
         "choco": "wingetui",
@@ -1880,7 +1934,7 @@
     },
     "ZenBrowser": {
         "category": "Browsers",
-        "choco": "zen-browser",
+        "choco": "na",
         "content": "Zen Browser",
         "description": "The modern, privacy-focused, performance-driven browser built on Firefox.",
         "link": "https://zen-browser.app/",

@@ -95,14 +95,14 @@
   },
   "WPFTweaksDisableStoreSearch": {
     "Content": "Microsoft Store Recommended Search Results - Disable",
-    "Description": "Will not display recommended Microsoft Store apps when searching for apps in the Start menu.",
+    "Description": "Blocks Store search catalogs and all new files directly in the Store LocalState folder. This may affect other Store functionality. Undo restores permissions saved by WinUtil; older restrictions without saved state are left unchanged.",
     "category": "Essential Tweaks",
     "panel": "1",
     "InvokeScript": [
-      "icacls \"$Env:LocalAppData\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\LocalState\\store.db\" /deny *S-1-1-0:F"
+      "Set-WinUtilStoreSearch"
     ],
     "UndoScript": [
-      "icacls \"$Env:LocalAppData\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\LocalState\\store.db\" /grant *S-1-1-0:F"
+      "Set-WinUtilStoreSearch -Undo"
     ],
     "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/disablestoresearch"
   },
@@ -145,7 +145,7 @@
   },
   "WPFTweaksServices": {
     "Content": "Services - Set to Manual",
-    "Description": "Sets some services to Manual startup and adjusts the SvcHostSplitThresholdInKB registry value to better match system memory, which can significantly reduce the number of svchost.exe processes.",
+    "Description": "Sets some services to Manual startup.",
     "category": "Essential Tweaks",
     "panel": "1",
     "service": [
@@ -175,13 +175,27 @@
         "OriginalType": "Automatic"
       }
     ],
+    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/services"
+  },
+  "WPFTweaksSvcHostSplitting": {
+    "Content": "svchost.exe Splitting - Disable",
+    "Description": "Disables service-host splitting to reduce the number of svchost.exe processes and modestly lower memory overhead. Recommended for low-performance systems with 12 GB of RAM or less. Can interfere with Xbox services. Restart Windows after changing this setting.",
+    "category": "z__Advanced Tweaks - CAUTION",
+    "panel": "1",
     "InvokeScript": [
       "
+      # A threshold above the physical memory disables svchost service splitting
       $Memory = (Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum / 1KB
-      Set-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\" -Name SvcHostSplitThresholdInKB -Value $Memory
+      Set-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\" -Name SvcHostSplitThresholdInKB -Value $Memory -Type DWord
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/services"
+    "UndoScript": [
+      "
+      # Windows client default (0x380000): splitting back on
+      Set-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\" -Name SvcHostSplitThresholdInKB -Value 3670016 -Type DWord -Force
+      "
+    ],
+    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/svchostsplitting"
   },
   "WPFTweaksBraveDebloat": {
     "Content": "Brave Browser - Debloat",
@@ -448,6 +462,18 @@
     "Description": "Disables Microsoft Telemetry.",
     "category": "Essential Tweaks",
     "panel": "1",
+    "service": [
+      {
+        "Name": "diagtrack",
+        "StartupType": "Disabled",
+        "OriginalType": "Automatic"
+      },
+      {
+        "Name": "WerSvc",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      }
+    ],
     "registry": [
       {
         "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
@@ -532,35 +558,46 @@
         "Value": "0",
         "Type": "DWord",
         "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKCU:\\Software\\Microsoft\\Siuf\\Rules",
+        "Name": "PeriodInNanoSeconds",
+        "Value": "<RemoveEntry>",
+        "Type": "QWord",
+        "OriginalValue": "<RemoveEntry>"
       }
     ],
     "InvokeScript": [
       "
       # Disable Defender Auto Sample Submission
-      Set-MpPreference -SubmitSamplesConsent 2
-
-      # Disable (Connected User Experiences and Telemetry) Service
-      Set-Service -Name diagtrack -StartupType Disabled
-
-      # Disable (Windows Error Reporting Manager) Service
-      Set-Service -Name wermgr -StartupType Disabled -ErrorAction SilentlyContinue
+      try {
+          Set-MpPreference -SubmitSamplesConsent 2 -ErrorAction Stop
+      } catch {
+          # Skip Defender error 0x800106ba when its service is unavailable; other errors must fail.
+          if ($_.Exception.Message -notmatch '\\b0x800106ba\\b' -and $_.Exception.HResult -ne 0x800106BA) {
+              throw
+          }
+          Write-Warning 'Defender sample submission preference could not be changed; Defender may be unavailable or disabled.'
+          Write-WinUtilLog -Level 'WARN' -Component 'Script' -Message 'Defender sample submission preference could not be changed; Defender may be unavailable or disabled.'
+      }
 
       # Disable PowerShell 7 telemetry
       [Environment]::SetEnvironmentVariable('POWERSHELL_TELEMETRY_OPTOUT', '1', 'Machine')
-
-      Remove-ItemProperty -Path \"HKCU:\\Software\\Microsoft\\Siuf\\Rules\" -Name PeriodInNanoSeconds -ErrorAction SilentlyContinue
       "
     ],
     "UndoScript": [
       "
       # Enable Defender Auto Sample Submission
-      Set-MpPreference -SubmitSamplesConsent 1
-
-      # Enable (Connected User Experiences and Telemetry) Service
-      Set-Service -Name diagtrack -StartupType Automatic
-
-      # Enable (Windows Error Reporting Manager) Service
-      Set-Service -Name wermgr -StartupType Automatic -ErrorAction SilentlyContinue
+      try {
+          Set-MpPreference -SubmitSamplesConsent 1 -ErrorAction Stop
+      } catch {
+          # Skip Defender error 0x800106ba when its service is unavailable; other errors must fail.
+          if ($_.Exception.Message -notmatch '\\b0x800106ba\\b' -and $_.Exception.HResult -ne 0x800106BA) {
+              throw
+          }
+          Write-Warning 'Defender sample submission preference could not be restored; Defender may be unavailable or disabled.'
+          Write-WinUtilLog -Level 'WARN' -Component 'Script' -Message 'Defender sample submission preference could not be restored; Defender may be unavailable or disabled.'
+      }
 
       # Enable PowerShell 7 telemetry
       [Environment]::SetEnvironmentVariable('POWERSHELL_TELEMETRY_OPTOUT', '', 'Machine')
@@ -591,9 +628,16 @@
     "panel": "1",
     "InvokeScript": [
       "
-      $Path = Resolve-Path -Path \"$Env:ProgramFiles (x86)\\Microsoft\\Edge\\Application\\*\\Installer\\setup.exe\" | Select-Object -Last 1
+      $EdgeAppDir = \"$Env:ProgramFiles (x86)\\Microsoft\\Edge\\Application\"
+      $Path = $null
+      if (Test-Path -LiteralPath $EdgeAppDir -ErrorAction Stop) {
+          $InstallerPattern = Join-Path $EdgeAppDir \"*\\Installer\\setup.exe\"
+          if (Test-Path -Path $InstallerPattern -ErrorAction Stop) {
+              $Path = Resolve-Path -Path $InstallerPattern -ErrorAction Stop | Select-Object -Last 1
+          }
+      }
 
-      if (Test-Path $Path) {
+      if ($Path) {
           New-Item -Path \"$Env:SystemRoot\\SystemApps\\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\\MicrosoftEdge.exe\" -Force
           Start-Process -FilePath $Path -ArgumentList \"--uninstall --system-level --force-uninstall --delete-profile\" -Wait
           Write-Host \"Microsoft Edge was removed\"
@@ -616,7 +660,15 @@
     "category": "Essential Tweaks",
     "panel": "1",
     "InvokeScript": [
-      "Disable-BitLocker -MountPoint $Env:SystemDrive"
+      "
+      $bitLockerVolume = Get-BitLockerVolume -MountPoint $Env:SystemDrive -ErrorAction Stop
+
+      if ($bitLockerVolume.VolumeStatus -eq 'FullyDecrypted') {
+          Write-Host \"BitLocker is already disabled on $($Env:SystemDrive).\"
+      } else {
+          Disable-BitLocker -MountPoint $Env:SystemDrive -ErrorAction Stop
+      }
+      "
     ],
     "UndoScript": [
       "Enable-BitLocker -MountPoint $Env:SystemDrive"
@@ -646,30 +698,120 @@
     "panel": "1",
     "InvokeScript": [
       "
-      # Deny permission to remove OneDrive folder
-      icacls $Env:OneDrive /deny \"*S-1-5-32-544:(D,DC)\"
-
-      Write-Host \"Uninstalling OneDrive...\"
-      Start-Process -FilePath (Join-Path $Env:SystemRoot \"System32\\OneDriveSetup.exe\") -ArgumentList '/uninstall' -Wait
-
-      # Some of OneDrive files use explorer, and OneDrive uses FileCoAuth
-      Write-Host \"Removing leftover OneDrive Files...\"
-
-      Stop-Process -Name FileCoAuth,Explorer
-
-      Remove-Item \"$Env:LocalAppData\\Microsoft\\OneDrive\" -Recurse -Force
-      Remove-Item \"$Env:ProgramData\\Microsoft OneDrive\" -Recurse -Force
-
-      # Grant back permission to access OneDrive folder
-      icacls $Env:OneDrive /grant \"*S-1-5-32-544:(D,DC)\"
-
-      if (-not (Get-ChildItem -Path $Env:OneDrive)) {
-          Remove-Item -Path $Env:OneDrive -Recurse
-          [Environment]::SetEnvironmentVariable('OneDrive', $null, 'User')
+      $OneDriveSetupPath = $null
+      $OneDriveStagingDir = $null
+      if (-not [string]::IsNullOrWhiteSpace($Env:SystemRoot)) {
+          $OneDriveSetupPath = @(
+              (Join-Path $Env:SystemRoot \"System32\\OneDriveSetup.exe\"),
+              (Join-Path $Env:SystemRoot \"SysWOW64\\OneDriveSetup.exe\")
+          ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
       }
 
-      # Disable OneSyncSvc
-      Set-Service -Name OneSyncSvc -StartupType Disabled
+      try {
+          if (-not $OneDriveSetupPath -and -not [string]::IsNullOrWhiteSpace($Env:SystemRoot) -and -not [string]::IsNullOrWhiteSpace($Env:LocalAppData)) {
+              $PerUserOneDriveRoot = Join-Path $Env:LocalAppData \"Microsoft\\OneDrive\"
+              if (Test-Path -LiteralPath $PerUserOneDriveRoot -PathType Container) {
+                  $PerUserCandidates = @(Get-ChildItem -LiteralPath $PerUserOneDriveRoot -Directory -ErrorAction SilentlyContinue |
+                      Where-Object { $v = $null; [version]::TryParse($_.Name, [ref]$v) } |
+                      Sort-Object { [version]$_.Name } -Descending |
+                      ForEach-Object { Join-Path $_.FullName \"OneDriveSetup.exe\" } |
+                      Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+
+                  if ($PerUserCandidates.Count -gt 0) {
+                      $OneDriveStagingDir = Join-Path $Env:SystemRoot (\"Temp\\WinUtil_OneDriveSetup_\" + [guid]::NewGuid().ToString('N'))
+                      [System.IO.Directory]::CreateDirectory($OneDriveStagingDir) | Out-Null
+                      $StagingAcl = [System.Security.AccessControl.DirectorySecurity]::new()
+                      $StagingAcl.SetSecurityDescriptorSddlForm('D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)', [System.Security.AccessControl.AccessControlSections]::Access)
+                      Set-Acl -LiteralPath $OneDriveStagingDir -AclObject $StagingAcl -ErrorAction Stop
+
+                      $StagedSetupPath = Join-Path $OneDriveStagingDir \"OneDriveSetup.exe\"
+                      foreach ($Candidate in $PerUserCandidates) {
+                          try {
+                              Copy-Item -LiteralPath $Candidate -Destination $StagedSetupPath -Force -ErrorAction Stop
+                              $sig = Get-AuthenticodeSignature -LiteralPath $StagedSetupPath -ErrorAction SilentlyContinue
+                              if ($sig -and $sig.Status -eq 'Valid' -and $sig.SignerCertificate -and $sig.SignerCertificate.Subject -match '(^|,\\s*)CN=Microsoft Corporation(,|$)') {
+                                  $OneDriveSetupPath = $StagedSetupPath
+                                  break
+                              }
+                          } catch {
+                              Write-Warning \"Skipping OneDrive uninstaller candidate '$Candidate': $($_.Exception.Message)\"
+                          }
+                          if (Test-Path -LiteralPath $StagedSetupPath -PathType Leaf) {
+                              try {
+                                  [System.IO.File]::SetAttributes($StagedSetupPath, [System.IO.FileAttributes]::Normal)
+                                  [System.IO.File]::Delete($StagedSetupPath)
+                              } catch { }
+                          }
+                      }
+                  }
+              }
+          }
+
+          if ($OneDriveSetupPath) {
+              $OneDrivePath = $Env:OneDrive
+              $OneDriveFolderExists = -not [string]::IsNullOrWhiteSpace($OneDrivePath) -and (Test-Path -LiteralPath $OneDrivePath -PathType Container -ErrorAction Stop)
+
+              if ($OneDriveFolderExists) {
+                  $OneDriveAcl = Get-Acl -LiteralPath $OneDrivePath -ErrorAction Stop
+              } else {
+                  Write-Host \"OneDrive folder is already absent; skipping folder permissions and cleanup.\"
+              }
+
+              try {
+                  if ($OneDriveFolderExists) {
+                      # Protect user files while the uninstaller runs.
+                      icacls $OneDrivePath /deny \"*S-1-5-32-544:(D,DC)\"
+                      if ($LASTEXITCODE -ne 0) { throw \"Unable to protect the OneDrive folder (icacls exit code $LASTEXITCODE).\" }
+                  }
+
+                  Write-Host \"Uninstalling OneDrive...\"
+                  Start-Process -FilePath $OneDriveSetupPath -ArgumentList '/uninstall' -Wait -ErrorAction Stop
+
+                  # Some of OneDrive files use explorer, and OneDrive uses FileCoAuth
+                  Write-Host \"Removing leftover OneDrive Files...\"
+
+                  Get-Process -ErrorAction Stop | Where-Object ProcessName -eq 'FileCoAuth' -ErrorAction Stop | Stop-Process -ErrorAction Stop
+                  Get-Process -ErrorAction Stop | Where-Object ProcessName -eq 'Explorer' -ErrorAction Stop | Stop-Process -ErrorAction Stop
+
+                  $OneDriveLeftovers = @(\"$Env:LocalAppData\\Microsoft\\OneDrive\", \"$Env:ProgramData\\Microsoft OneDrive\")
+                  foreach ($LeftoverPath in $OneDriveLeftovers) {
+                      if (Test-Path -LiteralPath $LeftoverPath -ErrorAction Stop) {
+                          Remove-Item -LiteralPath $LeftoverPath -Recurse -Force -ErrorAction Stop
+                      }
+                  }
+              } finally {
+                  if ($OneDriveFolderExists) {
+                      # Restore access even when uninstall or leftover cleanup fails.
+                      Set-Acl -LiteralPath $OneDrivePath -AclObject $OneDriveAcl -ErrorAction Stop
+                  }
+              }
+
+              if ($OneDriveFolderExists -and -not (Get-ChildItem -LiteralPath $OneDrivePath -Force -ErrorAction Stop)) {
+                  # Refuse to delete if files appeared after the emptiness check.
+                  [System.IO.Directory]::Delete($OneDrivePath, $false)
+                  [Environment]::SetEnvironmentVariable('OneDrive', $null, 'User')
+              }
+          } else {
+              Write-Host \"OneDriveSetup.exe not found; skipping uninstaller and leftover cleanup.\"
+          }
+      } finally {
+          if ($OneDriveStagingDir -and (Test-Path -LiteralPath $OneDriveStagingDir -PathType Container)) {
+              try {
+                  foreach ($StagedEntry in [System.IO.Directory]::EnumerateFiles($OneDriveStagingDir, '*', [System.IO.SearchOption]::AllDirectories)) {
+                      [System.IO.File]::SetAttributes($StagedEntry, [System.IO.FileAttributes]::Normal)
+                  }
+                  [System.IO.Directory]::Delete($OneDriveStagingDir, $true)
+              } catch {
+                  Write-Warning \"Unable to remove temporary OneDrive staging directory '$OneDriveStagingDir': $($_.Exception.Message)\"
+              }
+          }
+      }
+
+      # OneSyncSvc is a per-user template; Get-Service only exposes user instances.
+      # Skip the operation if this Windows installation has no template.
+      if (Test-Path -LiteralPath 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\OneSyncSvc') {
+          Set-Service -Name OneSyncSvc -StartupType Disabled
+      }
       "
     ],
     "UndoScript": [
@@ -677,8 +819,10 @@
       Write-Host \"Installing OneDrive\"
       winget install Microsoft.Onedrive --source winget
 
-      # Enabled OneSyncSvc
-      Set-Service -Name OneSyncSvc -StartupType Automatic
+      # Enable OneSyncSvc when the per-user service template exists
+      if (Test-Path -LiteralPath 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\OneSyncSvc') {
+          Set-Service -Name OneSyncSvc -StartupType Automatic
+      }
       "
     ],
     "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/removeonedrive"
@@ -744,7 +888,7 @@
         "Path": "HKCU:\\Control Panel\\Keyboard",
         "Name": "KeyboardDelay",
         "Value": "0",
-        "Type": "DWord",
+        "Type": "String",
         "OriginalValue": "1"
       },
       {
@@ -785,20 +929,6 @@
       {
         "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
         "Name": "TaskbarMn",
-        "Value": "0",
-        "Type": "DWord",
-        "OriginalValue": "1"
-      },
-      {
-        "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-        "Name": "ShowTaskViewButton",
-        "Value": "0",
-        "Type": "DWord",
-        "OriginalValue": "1"
-      },
-      {
-        "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
-        "Name": "SearchboxTaskbarMode",
         "Value": "0",
         "Type": "DWord",
         "OriginalValue": "1"
@@ -908,7 +1038,9 @@
     "InvokeScript": [
       "
       $Appx = (Get-AppxPackage MicrosoftWindows.Client.CoreAI).PackageFullName
-      $Sid = (Get-LocalUser $Env:UserName).Sid.Value
+      # The SID of the account this runs as; Get-LocalUser only finds local accounts,
+      # so it fails for domain and Microsoft Entra ID accounts
+      $Sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 
       New-Item \"HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\EndOfLife\\$Sid\\$Appx\" -Force
 
@@ -920,8 +1052,20 @@
           Remove-AppxPackage $Appx
       }
 
-      Set-Service -Name WSAIFabricSvc -StartupType Disabled
-      Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart
+      # WSAIFabricSvc only exists on some Windows 11 builds; without the guard a
+      # missing service aborts the rest of this script block and Recall stays enabled
+      if (Get-Service -Name WSAIFabricSvc -ErrorAction SilentlyContinue) {
+          Set-Service -Name WSAIFabricSvc -StartupType Disabled
+      }
+      # Store/MSIX PowerShell 7 can hang or fail COM activation in DISM.
+      $RecallCommand = {
+          Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart -ErrorAction Stop | Out-Null
+      }
+      $RecallOutput = powershell.exe -NoProfile -NonInteractive -Command $RecallCommand 2>&1
+      if ($LASTEXITCODE -ne 0) {
+          throw \"Failed to disable Recall (exit code $LASTEXITCODE): $(($RecallOutput | Out-String).Trim())\"
+      }
+      $RecallOutput | ForEach-Object { Write-Host $_ }
 
       Write-Host \"Windows AI Disabled\"
       "
@@ -1085,22 +1229,21 @@
     ],
     "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/blockadobenet"
   },
-  "WPFTweaksRightClickMenu": {
-    "Content": "Right-Click Menu Previous Layout - Enable",
-    "Description": "Restores the classic context menu when right-clicking in File Explorer, replacing the simplified Windows 11 version.",
-    "category": "z__Advanced Tweaks - CAUTION",
-    "panel": "1",
-    "InvokeScript": [
-      "
-      New-Item -Path \"HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\" -Name InprocServer32 -Value \"\" -Force
-      Stop-Process -Name explorer
-      "
-    ],
-    "UndoScript": [
-      "Remove-Item -Path \"HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\" -Recurse"
-    ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/rightclickmenu"
-  },
+
+"WPFTweaksRightClickMenu": {
+  "Content": "Right-Click Menu Previous Layout - Enable",
+  "Description": "Attempts to restore the classic Windows 11 File Explorer context menu on newer builds. Compatibility may vary.",
+  "category": "z__Advanced Tweaks - CAUTION",
+  "panel": "1",
+  "InvokeScript": [
+    "Set-WinUtilClassicContextMenu"
+  ],
+  "UndoScript": [
+    "Set-WinUtilClassicContextMenu -Undo"
+  ],
+  "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/rightclickmenu"
+},
+
   "WPFTweaksDiskCleanup": {
     "Content": "Disk Cleanup - Run",
     "Description": "Runs Disk Cleanup on Drive C: and cleans up superseded Windows Update files, keeping the ability to uninstall installed updates.",
@@ -1122,9 +1265,20 @@
     "InvokeScript": [
       "
       # A temp folder always holds files something has open, including this run's own, and
-      # the job layer counts a logged error as a failed step
-      Remove-Item -Path \"$Env:Temp\\*\" -Recurse -Force -ErrorAction SilentlyContinue
-      Remove-Item -Path \"$Env:SystemRoot\\Temp\\*\" -Recurse -Force -ErrorAction SilentlyContinue
+      # the job layer counts a logged error as a failed step. Preserve PowerShell 7's
+      # Windows PowerShell compatibility proxy modules (remoteIpMoProxy_*) so subsequent
+      # tweaks calling Get-AppxPackage continue to work in the same session.
+      $TempDirs = @($Env:Temp)
+      if (-not [string]::IsNullOrWhiteSpace($Env:SystemRoot)) {
+          $TempDirs += Join-Path $Env:SystemRoot 'Temp'
+      }
+      foreach ($TempDir in $TempDirs) {
+          if (-not [string]::IsNullOrWhiteSpace($TempDir) -and (Test-Path -LiteralPath $TempDir -PathType Container -ErrorAction SilentlyContinue)) {
+              Get-ChildItem -LiteralPath $TempDir -Force -ErrorAction SilentlyContinue |
+                  Where-Object Name -notlike 'remoteIpMoProxy_*' |
+                  Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      }
       "
     ],
     "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/deletetempfiles"
@@ -1166,6 +1320,26 @@
       "netsh interface teredo set state default"
     ],
     "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/teredo"
+  },
+  "WPFTweaksDisableSearchIndexing": {
+    "Content": "Windows Search Indexing - Disable",
+    "Description": "Stops and disables the Windows Search service (WSearch) to cut background disk activity, mainly useful on mechanical hard drives. Warning: file searches in Explorer and the Start menu become much slower because Windows no longer maintains a search index. Undo restores the service and starts it again.",
+    "category": "z__Advanced Tweaks - CAUTION",
+    "panel": "1",
+    "service": [
+      {
+        "Name": "WSearch",
+        "StartupType": "Disabled",
+        "OriginalType": "Automatic"
+      }
+    ],
+    "InvokeScript": [
+      "$search = Get-Service -Name WSearch -ErrorAction SilentlyContinue\n      if ($search -and $search.StartType -eq 'Disabled' -and $search.Status -ne 'Stopped') {\n        Stop-Service -Name WSearch -Force -ErrorAction Stop\n      }"
+    ],
+    "UndoScript": [
+      "$search = Get-Service -Name WSearch -ErrorAction SilentlyContinue\n      if ($search -and $search.StartType -eq 'Automatic' -and $search.Status -ne 'Running') {\n        Start-Service -Name WSearch -ErrorAction Stop\n      }"
+    ],
+    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/disablesearchindexing"
   },
   "WPFTweaksDisableIPv6": {
     "Content": "IPv6 - Disable",
@@ -1218,12 +1392,45 @@
       # Folder types lookup table
       $bagMRU = \"HKCU:\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\BagMRU\"
 
-      # Flush Explorer view database
-      Remove-Item -Path $bags -Recurse -Force
-      Write-Host \"Removed $bags\"
+      # Save current folder views so undo can put them back
+      $backup = \"$Env:LocalAppData\\winutil\\FolderViews\"
+      $hasBackup = Test-Path -LiteralPath \"$backup\\Saved\"
+      if (!$hasBackup -and ((Test-Path -LiteralPath \"$backup\\Bags.reg\") -or (Test-Path -LiteralPath \"$backup\\BagMRU.reg\"))) {
+        Write-Warning \"The folder view backup in $backup is incomplete, leaving folder views untouched\"
+        return
+      }
+      if (!$hasBackup) {
+        New-Item -Path $backup -ItemType Directory -Force -ErrorAction Stop | Out-Null
+        $saved = $true
+        if (Test-Path $bags) {
+          reg export \"HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\" \"$backup\\Bags.reg\" /y | Out-Null
+          $saved = $LASTEXITCODE -eq 0
+        }
+        if ($saved -and (Test-Path $bagMRU)) {
+          reg export \"HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\BagMRU\" \"$backup\\BagMRU.reg\" /y | Out-Null
+          $saved = $LASTEXITCODE -eq 0
+        }
+        if (!$saved) {
+          Remove-Item -LiteralPath $backup -Recurse -Force -ErrorAction SilentlyContinue
+          Write-Warning \"Could not back up folder views, leaving them untouched\"
+          return
+        }
+        # Also record an originally empty view database, and keep the first snapshot for retries
+        Set-Content -LiteralPath \"$backup\\Saved\" -Value 'Original folder views saved' -ErrorAction Stop
+        Write-Host \"Saved folder views to $backup\"
+      }
 
-      Remove-Item -Path $bagMRU -Recurse -Force
-      Write-Host \"Removed $bagMRU\"
+      # Flush Explorer view database. Explorer creates these keys only after a folder
+      # view has been saved, so skip them when missing or already removed
+      if (Test-Path $bags) {
+        Remove-Item -Path $bags -Recurse -Force
+        Write-Host \"Removed $bags\"
+      }
+
+      if (Test-Path $bagMRU) {
+        Remove-Item -Path $bagMRU -Recurse -Force
+        Write-Host \"Removed $bagMRU\"
+      }
 
       # Every folder
       $allFolders = \"HKCU:\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell\"
@@ -1248,12 +1455,57 @@
       # Folder types lookup table
       $bagMRU = \"HKCU:\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\BagMRU\"
 
-      # Flush Explorer view database
-      Remove-Item -Path $bags -Recurse -Force
-      Write-Host \"Removed $bags\"
+      # Read the saved folder views once and check them before removing anything.
+      # The checked copy is what gets imported, so the file can't be swapped in between
+      $backup = \"$Env:LocalAppData\\winutil\\FolderViews\"
+      if (!(Test-Path -LiteralPath \"$backup\\Saved\") -and ((Test-Path -LiteralPath \"$backup\\Bags.reg\") -or (Test-Path -LiteralPath \"$backup\\BagMRU.reg\"))) {
+        Write-Warning \"The folder view backup in $backup is incomplete, leaving folder views untouched\"
+        return
+      }
+      $allowedKey = '^\\[HKEY_CURRENT_USER\\\\Software\\\\Classes\\\\Local Settings\\\\Software\\\\Microsoft\\\\Windows\\\\Shell\\\\(?:Bags|BagMRU)(?:\\\\[^\\]]*)?\\]\\s*$'
+      $saved = @()
+      foreach ($f in \"$backup\\Bags.reg\", \"$backup\\BagMRU.reg\") {
+        if (Test-Path -LiteralPath $f) {
+          $text = Get-Content -LiteralPath $f -Raw -ErrorAction Stop
+          if ($text -split \"`r?`n\" | Where-Object { $_.TrimStart().StartsWith(\"[\") -and $_.TrimStart() -notmatch $allowedKey }) {
+            Write-Warning \"Backup in $backup has unexpected keys, leaving folder views untouched\"
+            return
+          }
+          $saved += $text
+        }
+      }
 
-      Remove-Item -Path $bagMRU -Recurse -Force
-      Write-Host \"Removed $bagMRU\"
+      # Flush Explorer view database. Explorer creates these keys only after a folder
+      # view has been saved, so skip them when missing or already removed
+      if (Test-Path $bags) {
+        Remove-Item -Path $bags -Recurse -Force
+        Write-Host \"Removed $bags\"
+      }
+
+      if (Test-Path $bagMRU) {
+        Remove-Item -Path $bagMRU -Recurse -Force
+        Write-Host \"Removed $bagMRU\"
+      }
+
+      # Put back the folder views saved when the tweak was applied
+      if ($saved.Count -gt 0) {
+        $restored = $true
+        foreach ($text in $saved) {
+          # Only the admin that creates a file in Windows\\Temp can change it
+          $tmp = \"$Env:SystemRoot\\Temp\\winutil-$([guid]::NewGuid()).reg\"
+          Set-Content -LiteralPath $tmp -Value $text -Encoding Unicode -ErrorAction Stop
+          reg import $tmp 2>&1 | Out-Null
+          $restored = $restored -and $LASTEXITCODE -eq 0
+          Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        }
+        if ($restored) {
+          Write-Host \"Restored folder views from $backup\"
+        } else {
+          Write-Warning \"Could not fully restore folder views, the backup is still in $backup\"
+        }
+      } else {
+        Write-Host \"No saved folder views found, Explorer will use default views\"
+      }
 
       Write-Host Please sign out and back in, or restart your computer to apply the changes!
       "
@@ -1529,7 +1781,7 @@
         "Path": "HKCU:\\Control Panel\\Mouse",
         "Name": "MouseSpeed",
         "Value": "1",
-        "Type": "DWord",
+        "Type": "String",
         "OriginalValue": "0",
         "DefaultState": "true"
       },
@@ -1537,7 +1789,7 @@
         "Path": "HKCU:\\Control Panel\\Mouse",
         "Name": "MouseThreshold1",
         "Value": "6",
-        "Type": "DWord",
+        "Type": "String",
         "OriginalValue": "0",
         "DefaultState": "true"
       },
@@ -1545,7 +1797,7 @@
         "Path": "HKCU:\\Control Panel\\Mouse",
         "Name": "MouseThreshold2",
         "Value": "10",
-        "Type": "DWord",
+        "Type": "String",
         "OriginalValue": "0",
         "DefaultState": "true"
       }
@@ -1875,6 +2127,7 @@
   },
   "WPFOOSUbutton": {
     "Content": "O&O ShutUp10++ - Run",
+    "Description": "Downloads O&O ShutUp10++ (about 82 MB) from oo-software.com on every click and launches it. Nothing is installed; the file is saved under %LocalAppData%\\winutil.",
     "category": "z__Advanced Tweaks - CAUTION",
     "panel": "1",
     "Type": "Button",
